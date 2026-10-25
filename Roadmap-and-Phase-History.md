@@ -94,16 +94,35 @@ camera's internal buffer in the state that wedged it.
 > partially-wired feature waiting to surprise you, with one exception noted
 > below.
 
+### Tier 5 — competitive position
+
+Added 2026-10-19, out of the product comparison written up in
+[Comparison With Other Software](Comparison-With-Other-Software). Seven
+phases, P5.1 to P5.7, live in
+[`docs/ROADMAP-Next.md`](https://github.com/Maligzar/Raduk-Capture/blob/master/docs/ROADMAP-Next.md):
+exposure-midpoint SER timestamps, `ICamera` and `IFocuser` interfaces,
+the generic ASCOM path reconsidered, distribution split out of the
+very-hard phase 20, the CMake floor, fuzzing and authenticating the
+WebSocket command path, and a licence decision. P5.6 entered the live
+queue on its safety dimension, since the command set moves a telescope;
+it is now built, with a token required on every connection (see
+[Telemetry and Dashboard](Telemetry-and-Dashboard#every-connection-needs-a-token-p56)). P5.7 is kept out of the queue as an owner
+decision rather than a task.
+
+The comparison also re-weighted work already on the list. By its
+weighting the highest-value unticked item in the project is clear-night
+item 3, checking the plate scale against the sky: every arcsecond figure
+the application reports derives from a number that was calculated and
+never verified, and the fix costs no code.
+
 ### Tier 2
 
 | Phase | Feature | Effort |
 |-------|---------|--------|
 | 46 | Connect / disconnect all hardware | Medium |
 | 30 | Push-to assistant | Medium |
-| 35 | ADC **alignment** tool (distinct from the advisor) | Medium |
 | 47 | Pixel position / click to recentre | Medium |
 | 48 | Go to previous image (framing recall) | Medium |
-| 42 | Two-monitor mode | Hard |
 | 16 | Polar alignment assistant | Hard |
 
 ### Tier 3
@@ -114,7 +133,6 @@ camera's internal buffer in the state that wedged it.
 | 32 | Bahtinov mask focus | Hard |
 | 18 | AVI / FITS output | Medium |
 | 19 | Multi-session stats dashboard | Medium |
-| 36 | Sensor analysis / smart histogram | Hard |
 | 43 | Deep sky image annotation | Hard |
 | 34 | Solar / lunar framing | Hard |
 | 33 | Stellar photometry | Very hard |
@@ -127,7 +145,7 @@ camera's internal buffer in the state that wedged it.
 | **6.6 GoTo map learning** | **◑ partial.** Auto solve+sync on lock ships; the accumulating map **reports but does not correct** — see [why](Sky-GoTo-and-Plate-Solving#why-it-reports-and-does-not-correct) |
 | 17 Live stacking preview | ◑ Superseded by the quick-look stacker (Phase 74) |
 | Phase 4 APEX items | `apex_bridge.py` RC telemetry forwarding, weather-aware capture suggestions |
-| Phase 77 AutoStakkert | CLI verified; **in-app launch does not work** |
+| Phase 77 AutoStakkert | ✅ **CLI and in-app launch both verified 2026-10-18** — 50.4 s via the app's own path, 8 files, with and without another AS instance open. The earlier "in-app launch does not work" is withdrawn; what caused it is unexplained and no longer reproducible |
 
 ### Deferred indefinitely
 
@@ -171,10 +189,6 @@ settling which is right is a measurement on a real mount.
 **Auto-unwinding the cord wrap.** Shedding a turn means rotating up to
 360°, a long motion that can snag something by itself. The app forecasts
 and warns; the observer unwinds.
-
-**Authentication on the telemetry server.** The network boundary is the
-control — loopback by default, LAN exposure an explicit opt-in. See
-[Telemetry and Dashboard](Telemetry-and-Dashboard#loopback-by-default-and-why).
 
 ---
 
@@ -318,8 +332,11 @@ source point into [`docs/`](https://github.com/Maligzar/Raduk-Capture/tree/maste
 | `NEXT-SESSION.md` | Working notes |
 
 Phase 80's review pass alone fixed eight confirmed defects. These documents
-are the nearest thing this project has to a regression record, since
-[there is no automated test suite](Emulator-and-Testing#there-is-no-automated-test-suite).
+carry the reasoning behind a change, which a test cannot; the regression
+record proper is
+[the test suite](Emulator-and-Testing#the-test-suite-and-what-it-does-not-cover),
+18 suites gating merges. This line used to say the project had
+no automated test suite — corrected 2026-10-18.
 
 ---
 
