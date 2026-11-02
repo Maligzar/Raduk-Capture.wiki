@@ -6,10 +6,10 @@ The project uses two parallel records, and the distinction matters:
 
 | Record | Is |
 |--------|-----|
-| [`RadukCapture-Architecture.md`](https://github.com/Maligzar/Raduk-Capture/blob/master/RadukCapture-Architecture.md) phase table | The roadmap of **planned** features |
+| [`RadukCapture-Architecture.md`](https://github.com/Maligzar/Raduk-Capture/blob/master/RadukCapture-Architecture.md) sections 12 and 13 | What is built, and what is **planned** |
 | [`RadukCapture-Help.md`](https://github.com/Maligzar/Raduk-Capture/blob/master/RadukCapture-Help.md) phase history | The record of **what shipped** |
 
-> **Phases 60–84 are not in the roadmap table.** They were reactive work —
+> **Phases 60–84 were never in the plan.** They were reactive work —
 > reviews, defect fixes, and things the rig turned out to need — rather than
 > items from the plan.
 
@@ -21,7 +21,8 @@ which is itself the honest shape of a project built against real hardware.
 
 ## Built and in use
 
-**Core capture:** SER v3 recording with capture-time trailer timestamps,
+**Core capture:** SER v3 or FITS cube recording with capture-time per-frame
+timestamps,
 RAM-first write buffering, per-frame lucky-imaging quality scores,
 resolution and bit-depth presets on the toolbar through one shared
 reconfigure path.
@@ -109,6 +110,21 @@ it is now built, with a token required on every connection (see
 [Telemetry and Dashboard](Telemetry-and-Dashboard#every-connection-needs-a-token-p56)). P5.7 is kept out of the queue as an owner
 decision rather than a task.
 
+**Six of the seven are now on `master`.** P5.5 (the CMake floor, settled
+at 3.21 by test), P5.6, P5.1 (the SER stamp is the midpoint of
+integration, not arrival), P5.4's paths half (one configurable root in
+`Paths.h`, replacing `D:\RadukCapture` in fifteen places), P5.3 (the
+ASCOM refusal list became a default, with `AscomProgId` to name a driver
+past it), and P5.2 with its follow-up P5.2b, which moved the callers onto
+`ICamera` and `IFocuser` and took the vendor types out of the hot path.
+
+What each still owes is in
+[`PHASE-STATUS.md`](https://github.com/Maligzar/Raduk-Capture/blob/master/docs/PHASE-STATUS.md),
+and the same thing is owed by all of them: **a run of
+`tests\run-tests.ps1`**. They are recorded as `GATED (mingw+wine)`, which
+is honest evidence and not the gate. P5.4's installer and release halves
+are parked by the owner, and P5.7 is decided: PolyForm Noncommercial stays.
+
 The comparison also re-weighted work already on the list. By its
 weighting the highest-value unticked item in the project is clear-night
 item 3, checking the plate scale against the sky: every arcsecond figure
@@ -119,11 +135,7 @@ never verified, and the fix costs no code.
 
 | Phase | Feature | Effort |
 |-------|---------|--------|
-| 46 | Connect / disconnect all hardware | Medium |
-| 30 | Push-to assistant | Medium |
-| 47 | Pixel position / click to recentre | Medium |
-| 48 | Go to previous image (framing recall) | Medium |
-| 16 | Polar alignment assistant | Hard |
+| 6.6 | GoTo map learning, the correcting half | Med-Hard |
 
 ### Tier 3
 
@@ -131,39 +143,30 @@ never verified, and the fix costs no code.
 |-------|---------|--------|
 | 31 | Multi-star FWHM focus | Hard |
 | 32 | Bahtinov mask focus | Hard |
-| 18 | AVI / FITS output | Medium |
+| 18 | AVI output (FITS shipped as phase 106) | Medium |
 | 19 | Multi-session stats dashboard | Medium |
 | 43 | Deep sky image annotation | Hard |
-| 34 | Solar / lunar framing | Hard |
 | 33 | Stellar photometry | Very hard |
-| 20 | Distribution / ASCOM support | Very hard |
 
 ### Partial
 
 | Phase | State |
 |-------|-------|
 | **6.6 GoTo map learning** | **◑ partial.** Auto solve+sync on lock ships; the accumulating map **reports but does not correct** — see [why](Sky-GoTo-and-Plate-Solving#why-it-reports-and-does-not-correct) |
-| 17 Live stacking preview | ◑ Superseded by the quick-look stacker (Phase 74) |
 | Phase 4 APEX items | `apex_bridge.py` RC telemetry forwarding, weather-aware capture suggestions |
 | Phase 77 AutoStakkert | ✅ **CLI and in-app launch both verified 2026-10-18** — 50.4 s via the app's own path, 8 files, with and without another AS instance open. The earlier "in-app launch does not work" is withdrawn; what caused it is unexplained and no longer reproducible |
 
-### Deferred indefinitely
+### Off the list
 
-**OBS / RTSP streaming (Phase 7).** H.264 from the capture PC GPU (NVENC or
-Media Foundation) to OBS on the monitoring PC, ~5–10 Mbps.
+| Item | State |
+|------|-------|
+| Installer and binary downloads (the rest of phase 20 and P5.4) | Parked by the owner, 2026-11-01. v3.0 is a source release |
+| Polar alignment (16) | Backlogged until a wedge and probably a new mount |
+| Live stacking preview (17) | Dropped, superseded by the quick-look stacker |
+| OBS / RTSP streaming (7) | Dropped |
 
-> Deferred until home WiFi bandwidth is confirmed sufficient for
-> low-latency video. No timeline — revisit after all Tier 1 and Tier 2
-> phases complete.
-
-### Superseded
-
-**Milestone 8 — ASCOM mount layer.** Built and tested, then superseded by
-NexStar direct. All known CPWI ASCOM drivers (CPWI Telescope, DeviceHub,
-ASIMount, JustAHub, all simulators) are blacklisted in
-`ASCOMMount::FindCPWIDriver()`. NexStar direct is faster, has no COM or
-registry dependencies, and supports all required commands.
-`ASCOMMount.h` is kept for potential future use.
+**ASCOM is not superseded.** The mount path tries ASCOM first and falls back
+to NexStar direct. `AscomProgId` names a driver past the refusal list.
 
 ---
 
@@ -198,11 +201,13 @@ and warns; the observer unwinds.
 configure time.
 
 ```c
-#define RADUK_VERSION_W  L"1.2.3"
-#define RADUK_VERSION_A   "1.2.3"
+#define RADUK_VERSION_W  L"2.1.0"
+#define RADUK_VERSION_A   "2.1.0"
 ```
 
-To bump the version, edit those two lines. Nothing else.
+To bump the version, edit those two lines. Nothing else. The form must be
+`MAJOR.MINOR.PATCH` — the configure step rejects anything else — so the
+`v2.0` tag is declared as `2.0.0`.
 
 ### How it propagates
 
@@ -213,10 +218,10 @@ and compiles that:
 
 | Consumer | Gets | Form |
 |----------|------|------|
-| Title bar | `RADUK_VERSION_A` directly, plus `main.cpp`'s compile timestamp | `1.2.3` |
-| `project(RadukCapture VERSION ...)` | Parsed from the header | `1.2.3` |
-| `FILEVERSION` / `PRODUCTVERSION` | `RADUK_VERSION_COMMA` | `1,2,3,0` |
-| `FileVersion` / `ProductVersion` strings | `RADUK_VERSION_DOT` | `1.2.3.0` |
+| Title bar | `RADUK_VERSION_A` directly, plus `main.cpp`'s compile timestamp | `2.1.0` |
+| `project(RadukCapture VERSION ...)` | Parsed from the header | `2.1.0` |
+| `FILEVERSION` / `PRODUCTVERSION` | `RADUK_VERSION_COMMA` | `2,1,0,0` |
+| `FileVersion` / `ProductVersion` strings | `RADUK_VERSION_DOT` | `2.1.0.0` |
 | Icon path in the resource | `RADUK_ICON_PATH`, absolute | — |
 
 The generated `.rc` is a build artefact and is not committed. The template
@@ -299,6 +304,13 @@ Condensed from the help file's phase history. The full table is in
 | v1.2.1 | Jog rate reaches the arrow keys; motion plot |
 | v1.2.2 | Per-frame quality scores; one shared sharpness definition; a ceiling that survives sensor noise; capture gate fixed |
 | v1.2.3 | Both configurations build from one script; ADC over the fitted filter's band; toolbar resolution and bit depth; one shared capture-format path; profiles apply resolution and limit; CAPTURE and PROFILE merged; assistant told the format and display modes; startup restores last camera state; night vision whole-interface and persisted; multi-reticle with move/size/rotate; framing shot; dark and flat masters; display stretch and real R/G/B histogram; advisory loop |
+| v1.2.4–1.2.7 | Labels in the help file only — `Version.h` stayed at 1.2.3. Five-monitor workspace, status/histogram/sharpness/ADC windows, `U` to clear the view, share view |
+| v2.0 | Matches the `v2.0` tag. Declared as `2.0.0` from 2026-10-25, ending a stretch in which the source, the help file and the tag all named different numbers |
+| v2.1 | Phase 48: an observation record beside every capture, and `Shift+G` framing recall |
+| v2.2 | B3: the browser dashboard shows the telescope's view, a small JPEG about twice a second; every dashboard socket gets a 500 ms send timeout |
+| v2.3 | `[DASH]` on the toolbar opens the browser dashboard with the access token already in it, and it connects by itself |
+| v2.4 | The dashboard from any device on the home network (`WsLan`, `WsLanOpen`), and it stays connected; weather and sky from Leoben into the ADC, the status window, the observation record and the assistant. No tag yet |
+| v3.0 | **The current version.** Matches the `v3.0` tag, a source release through phase 114: FITS output, ROI following, surface lock, the derotation limit, lunar and solar mosaics, push-to, the pixel readout, Autorun with seeing-aware runs, the camera controls review, the visual system and the two-row toolbar |
 
 ### Two version boundaries that invalidate old numbers
 
@@ -335,8 +347,9 @@ Phase 80's review pass alone fixed eight confirmed defects. These documents
 carry the reasoning behind a change, which a test cannot; the regression
 record proper is
 [the test suite](Emulator-and-Testing#the-test-suite-and-what-it-does-not-cover),
-18 suites gating merges. This line used to say the project had
-no automated test suite — corrected 2026-10-18.
+26 suites gating merges. This line used to say the project had
+no automated test suite — corrected 2026-10-18, and the count has moved
+twice since.
 
 ---
 
