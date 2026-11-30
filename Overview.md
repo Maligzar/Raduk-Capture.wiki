@@ -5,6 +5,13 @@ whole chain — sensor readout, mount control, focus, plate solving, quality
 scoring, and session logging — in one address space, on one machine, with no
 intermediary drivers.
 
+> **Where it is going (2026-11-13).** Planetary imaging stays first. The
+> owner's direction adds deep-sky objects and stars, with this camera and its
+> ZWO successors, and the rule that **an internet connection is never
+> required**. Phase 149 removes the remaining ASI678MC assumptions, phase 150
+> outlines deep sky, and phase 151 proves airplane mode; see
+> [Roadmap and Phase History](Roadmap-and-Phase-History#planned-from-2026-11-13).
+
 **Who it is for:** one observer with one specific rig, plus anyone whose rig
 is close enough that the constants in [`rig.ini`](Configuration-Reference)
 cover the difference.
@@ -116,7 +123,7 @@ whole safety argument, and it is why the class is shaped that way.
 | HCG threshold | Gain ≥ 182 — read noise drops ~3.5 e⁻ → 0.8 e⁻ |
 | Unity gain | ~100 (noisy; avoided for planets) |
 | Full well | 11,270 e⁻ (keep histogram 50–70%) |
-| Focuser | ZWO EAF, USB 2.0, 0–600,000 steps, absolute positioning, temperature sensor, backlash compensation |
+| Focuser | ZWO EAF, USB 2.0, 0–600,000 steps, absolute positioning, temperature sensor. Its own backlash compensation is set to 0 while the app runs; the app handles backlash itself (phases 139, 161) |
 | Real focus position | ~168,187 steps on this rig |
 | Mount | Celestron NexStar 8SE, alt-az, StarSense AutoAlign |
 | Optics | 2032 mm f/10 (C8) |
