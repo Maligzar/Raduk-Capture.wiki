@@ -34,9 +34,9 @@ below as a statement about the date given beside it, and read the
 [limitations section](#what-this-comparison-could-not-establish) before
 repeating any vendor-sourced fact elsewhere. The full working is in two
 reports in the repository:
-[`reports/Astronomy capture software comparison.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/reports/Astronomy%20capture%20software%20comparison.md)
+[`reports/Astronomy capture software comparison.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/reports/Astronomy%20capture%20software%20comparison.md)
 (October, with a December progress section) and
-[`reports/Competitive rescore 2026-12-05.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/reports/Competitive%20rescore%202026-12-05.md).
+[`reports/Competitive rescore 2026-12-05.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/reports/Competitive%20rescore%202026-12-05.md).
 
 ---
 
@@ -182,7 +182,7 @@ would not render, so whether any of that touched ASICap is unknown.
 
 - **Throughput, 6 to 6.5.** About 84,000 frames recorded on real hardware
   with none lost: 20,374 frames across three Uranus runs on 2026-11-07,
-  audited from the SER trailers ([`docs/QUALIFICATION.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/QUALIFICATION.md)),
+  audited from the SER trailers ([`docs/QUALIFICATION.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/QUALIFICATION.md)),
   and 63,891 on the hazy Saturn night of 2026-11-21 (quoted from the phase
   172 plan, not yet re-audited). It earns half a point and no more, because
   **every run was exposure-limited** at roughly a tenth of the camera's USB
@@ -305,7 +305,7 @@ estimate". RadukCapture did the same until late October.
 What changed is P5.1, merged 2026-10-30: `CaptureThread` now stamps **the
 midpoint of integration**, arrival time minus half the exposure, before
 the frame reaches the writer
-([`CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/CaptureThread.cpp)),
+([`CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/CaptureThread.cpp)),
 gated by `tests/ser_timestamp_midpoint.cpp` under MSVC. That makes
 RadukCapture the only product here known to write exposure midpoints into
 SER. FireCapture's behavior is unconfirmed; ASICap's is unknown.
@@ -335,7 +335,7 @@ P5.1 is what moved it ahead.
 | Video output | SER, AVI | SER, AVI (16-bit removes AVI) | AVI (8-bit), SER (16-bit) | SER v3; FITS cube per run |
 | Still output | PNG, TIFF, FITS above a 5 s exposure | FIT, TIF | none found | none yet (TIFF snapshot planned, phase 148) |
 | Per-frame timestamps | SER arrival-time; FITS corrected | Unconfirmed; WinJUPOS filenames built in | **Open question** | Exposure midpoint by construction, in SER and FITS |
-| Live stacking | Planetary Live Stacking with wavelets (4.1) | Not evidenced | None found | Display-only quick-look stack of the best preview frames; not saved, no sharpening |
+| Live stacking | Planetary Live Stacking with wavelets (4.1) | Not evidenced | None found | Live stack of the best preview frames, 16-bit with sub-pixel shifts, wavelet sharpening, and SAVE (phase 183.1, written 3.3.148, untested on a camera) |
 | Planet centering / tracking | Not evidenced as a planetary feature | AutoAlign, three modes; AutoGuide off the main camera | No equivalent found | Measured 2x2 pulse-to-pixel solve, closed loop at sky rates; confirmed on the sky |
 | Focus aids | Multi-star FWHM, HFD, Bahtinov, Pro auto-scans | Third-party autofocus plugin only | Coarse and fine EAF buttons only | Two-stage autofocus (HFD sweep, then edge metric) with backlash handling; failed on the sky, fixes unproven |
 | ADC support | Not evidenced | Tuning aids (named differentiator) | None found | Edlen advisor over the fitted filter band; RGB ALIGN; alignment tool dark until an ADC is fitted |
@@ -492,11 +492,11 @@ contribution pool is closed by design rather than merely small.
 ## Where RadukCapture genuinely leads
 
 **The emulator is the clearest technical differentiator in the project.**
-[`CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/CameraEmulator.h)
+[`CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/CameraEmulator.h)
 is 2,159 lines rendering synthetic RAW8/RAW16 frames with per-planet discs
 sized from the ephemeris, surface rotation, moons, stars, turbulence,
 defocus blur, and per-pixel noise, and
-[`MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/MountEmulator.h)
+[`MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/MountEmulator.h)
 implements the real `IMount` and exposes `GetPointingErrorArcsec()`, which
 the camera emulator uses to render the planet displaced from center, so the
 full `CentroidTracker` loop closes in software. `RADUK_EMU_FAULT` injects
@@ -507,7 +507,7 @@ standard anywhere in this field. See [Emulator and Testing](Emulator-and-Testing
 
 **Guide calibration is measured rather than assumed, and it works on the
 sky.**
-[`GuideSolve.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/GuideSolve.h)
+[`GuideSolve.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/GuideSolve.h)
 pulses east, observes where the centroid went, pulses north, repeats, and
 derives a 2x2 matrix from pulse milliseconds to pixels that already
 contains the camera's rotation in the focuser, the mirror flip, and the
@@ -530,7 +530,7 @@ found in a mainstream capture application.** It implements Edlen (1966)
 refractivity and evaluates dispersion across the band of the filter
 actually fitted rather than a fixed 400/700 nm, with site elevation feeding
 the pressure term
-([`ADCAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/ADCAssistant.h)),
+([`ADCAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/ADCAssistant.h)),
 and since phase 168 RGB ALIGN shifts the color channels by exactly the
 dispersion it computes. FireCapture's ADC tuning aids are the nearest
 competitor and a different thing: an alignment aid, not a dispersion
@@ -558,7 +558,7 @@ depth below 9. What October listed here and has since been done is in
 - **The ASCOM refusal list still applies to discovery.** `ASIMount`,
   `ASIFocuser`, `DeviceHub`, `JustAHub`, `OmniSim`, `Simulator`, and
   `ScopeSim` are refused by default
-  ([`ASCOMMount.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/ASCOMMount.h)),
+  ([`ASCOMMount.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/ASCOMMount.h)),
   but naming a driver as `AscomProgId` in `rig.ini` bypasses the list, so
   any ASCOM mount, a simulator included, can be used on purpose. No mount
   other than the 8SE has been run that way.
@@ -725,7 +725,7 @@ Superseded when it is the mount path tried first**, corrected under P5.3.
 > and in the [Code Map](Code-Map) table, not the header's, and the research
 > behind this page inherited the error from the wiki rather than from the
 > source. The source says the opposite:
-> [`src/main.cpp`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/main.cpp)
+> [`src/main.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp)
 > calls `ASCOMMount::FindCPWIDriver()` before anything else on the hardware
 > build and falls back to NexStar direct, and CPWI is the first preferred
 > ProgID rather than a blacklisted one. The error is left described here

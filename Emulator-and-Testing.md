@@ -15,7 +15,7 @@ clear nights.
 
 ### Camera
 
-[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/CameraEmulator.h)
+[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/CameraEmulator.h)
 (984 lines — the largest emulator by far)
 
 Synthetic RAW8/RAW16 frames with a rendered planetary disc: per-planet
@@ -40,7 +40,7 @@ answer.
 
 ### Mount
 
-[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/MountEmulator.h)
+[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/MountEmulator.h)
 
 Implements `IMount`. Simulates RA/Dec drift, slewing, tracking modes, and
 `PulseGuide`.
@@ -68,7 +68,7 @@ value — which matters for anything that measures motion, like the
 
 ### Focuser
 
-[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/EAFEmulator.h)
+[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/EAFEmulator.h)
 
 Motor movement at a realistic step rate, with absolute positioning and
 temperature. Coupled to the camera's blur model through
@@ -246,7 +246,7 @@ Honest limits, worth knowing before trusting an emulator result:
 This section used to say there was no automated test suite. There is one,
 and it gates merges — corrected 2026-10-18.
 
-[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/tests/run-tests.ps1)
+[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/tests/run-tests.ps1)
 builds and runs every suite in `tests\` and exits non-zero if any fails.
 That is **124 suites** as of 3.3.15 (2026-11-15). The list below is the
 first 26, kept for the record; the runner's own list is the current one.
@@ -273,7 +273,7 @@ copies the ASan runtime DLL beside them.
 > Tier 5 work was checked when the author was not at the Windows box. It
 > is evidence, not a pass: mingw accepts and rejects different things.
 > The recipe and its three known gaps are in
-> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/tests/README.md).
+> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/tests/README.md).
 > It earned its keep once already, finding `AIContextBuilder.h` using
 > `uint32_t` with no `<cstdint>`, which MSVC had been hiding behind a
 > transitive include.
@@ -291,8 +291,7 @@ real recording — a gate that cannot run on a clean checkout is not a
 gate.
 
 **CI since phase 151.0 (2026-11-13).** `.github/workflows/build.yml` runs
-on every pull request on a Windows runner: the version check (every PR bumps
-PATCH), no vendor names outside the camera backend, no `printf` in core, the
+on every pull request on a Windows runner: a guard that no PR writes a version (PATCH is counted from git), no vendor names outside the camera backend, no `printf` in core, the
 unverified register in step, both builds, and `run-tests.ps1`. A failed
 suite's summary shows the lines that say what failed as well as its last
 40. CI cannot run the scenarios (the exe stalls in early start-up on the

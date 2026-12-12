@@ -61,7 +61,7 @@ FilterHighNm=700
 |-----|---------|---------|
 | `PlateScaleArcsecPx` | 0.203 | **Nominal** image scale. Seeds overlays and the ASTAP FOV hint. **The correction loop never uses it** — see [Tracking](Tracking-and-Guiding) |
 | `GuideRateArcsecPerSec` | 7.5 | Assumed guide rate. Calibration **measures** the real one and warns if they disagree by more than 2× |
-| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/core/Paths.h) |
+| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/Paths.h) |
 | `TelemetryDir` | *(empty)* | Where `telemetry.db` lives, the database every recording, drop ledger, hourly seeing and RUNS baseline goes into and that is kept forever (phase 196). Empty means `<DataRoot>\telemetry`. Point it at a big local drive; a network folder is refused (SQLite can corrupt over a share) and rows then wait in `<DataRoot>\telemetry\spool`. The daily backup goes to `<DataRoot>\telemetry\backup`. The emulator never writes it |
 | `AscomProgId` | *(empty)* | Pin an ASCOM telescope driver by ProgID, skipping discovery. Empty discovers and prefers CPWI. Discovery refuses the simulators on purpose, so an unattended start cannot silently point at a pretend mount; naming one here is how the generic ASCOM path gets exercised indoors. Also the way to reach a driver this rig refuses by default, such as `ASCOM.DeviceHub.Telescope` to share the mount with PHD2, or `ASCOM.ASIMount.Telescope` on a rig that has one |
 | `MountPort` | *(empty)* | Pin a COM port. Empty means auto-detect; a stale value falls back to auto-detect rather than failing |
@@ -135,7 +135,7 @@ profile is a named set of settings for a target that you choose to load.
 ### Keys added in phases 134 to 145
 
 The full list, with every key, is the help file's
-[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Help.md#rigini-reference).
+[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Help.md#rigini-reference).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
@@ -144,16 +144,26 @@ The full list, with every key, is the help file's
 | `DashboardAppWindow` | `1` | The dashboard opens as an app window; `0` uses the default browser |
 | `FocuserBacklashSteps` | `-1` | The focuser's backlash; `-1` uses the EAF's own figure, else 200 (139) |
 | `FocuserOneSidedMoves` | `1` | Every focuser move ends travelling one way by at least the backlash (139) |
+| `SeeingMode` | `planet` | Seeing in arcseconds from the target's motion (`planet`) or a printed two-hole DIMM mask (`dimm`) (188.1) |
+| `DimmHoleMm` / `DimmSeparationMm` | `0` / `0` | The DIMM mask's hole diameter and centre spacing, mm (188.1) |
+| `RetroSeconds` | `0` | Seconds of every frame kept in RAM for retro-record, `Ctrl+Shift+K` saves them; 0 is off (186.1) |
+| `RetroRamPercent` | `25` | The most of the free RAM retro-record may take, percent (186.1) |
 | `CentralObstruction` | `0.34` | Obstruction as a fraction of the aperture's diameter, for CALIBRATE FOCUS (161.3) |
 | `FocuserOvershootSteps` | `-1` | How far a one-sided move goes past before coming back; `-1` is three times the backlash figure, at least 1500 (161.2) |
 | `FocuserMaxTravelSteps` | `12000` | The furthest one focuser command may travel; a longer one is refused, and GO TO asks twice. `0` off (161.0a) |
 | `FocuserFinalDirection` | `out` | `out` (rising numbers) or `in`; set so the last travel pushes the SCT's primary toward the corrector (145) |
 | `AutofocusFineStage` | `1` | The edge-contrast fine pass after the coarse sweep, and alone on the Moon (145) |
 | `AutofocusChannel` | `luminance` | What the fine pass scores: `luminance` or `green` (the two green Bayer sites) (161.5b) |
+| `AutofocusMode` | `refine` | What AUTO FOCUS does: `refine` takes probes one focus zone apart around a planet already in focus and moves only when the fit calls for it, and the in-run keeper makes micro moves during RUNS; `sweep` is the old coarse-and-fine sweep. Not yet sky tested (198) |
+| `FocusZoneSteps` | `0` | The critical focus zone in focuser steps; `0` takes it from CALIBRATE FOCUS, else estimates it from the focal ratio and the EAF's step size (198) |
 | `GrsLonSys2` / `GrsEpoch` / `GrsDriftDegPerMonth` | `91` / `2026-06-01` / `1.75` | The Red Spot's System II longitude, its date, and its drift a month (137) |
 | `AutorunPrimeDeferMin` | `30` | On Jupiter, how long `[RUNS]` puts a due focus sweep off for the Red Spot or a moon (144) |
 | `TimeServer` | `pool.ntp.org` | The NTP server for the mutual-event clock check (141) |
 | `LeobenUrl` / `LeobenToken` | empty | Weather, and the seeing forecast, from Leoben on the home network |
+| `ArchiveFolder` | empty | A folder on the slow drive; finished recordings move there from the capture folder, verified before the original is deleted. Empty is off (183.7) |
+| `ArchiveKeep` | `all` | `all` keeps every raw frame; `best N` (1 to 90) keeps the best N% of each SER plus a 16-bit stack (183.7) |
+| `ArchiveAfterMinutes` | `30` | How old a recording must be before it moves (183.7) |
+| `QuickStackPercent` | `25` | The share of frames PLAY's QUICK STACK keeps, 1 to 100 (183.2b) |
 
 ### The imaging train (phase 149.0)
 
@@ -287,7 +297,7 @@ Focus Position, Limit Frames, File Prefix, Notes. Values are clamped to the
 hardware rails on save, then `Save()` + `LoadAll()` + combo refresh.
 
 Two safety mechanics in that dialog
-([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/main.cpp#L1614)):
+([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp#L1614)):
 `SetWindowSubclass` + `IsDialogMessageW` rather than a hand-rolled message
 loop, which never received `WM_COMMAND` and froze; and **both the main
 window and the panel** are `EnableWindow(FALSE)` for the modal duration,

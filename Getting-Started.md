@@ -99,13 +99,13 @@ regardless of whether any source changed.
 directory in the capture config; see
 [Configuration Reference](Configuration-Reference).
 
-**The version is declared once, in `src/Version.h`.** CMake reads that
-header before `project()` and derives the project version and the Win32
-version resource from it, expanding `src/RadukCapture.rc.in` into the build
-directory. To bump the version, edit those two `#define` lines and nothing
-else; configure re-runs on the next build. A missing macro, or the wide and
-narrow macros disagreeing, is a `FATAL_ERROR` rather than a silent wrong
-number. See
+**MAJOR and MINOR are declared in `src/Version.h`; PATCH is counted from
+git.** CMake reads the header before `project()`, counts master's
+first-parent commits, and writes the version into a generated header and
+the Win32 version resource. Build from a git clone with full history: a zip
+download or a depth-1 clone builds as `x.y.0+nogit` or `x.y.0+shallow`. A
+branch build shows the master build it starts from plus `+commits.hash`.
+No pull request edits a version. See
 [Roadmap and Phase History](Roadmap-and-Phase-History#where-the-version-is-declared).
 
 ---
@@ -121,7 +121,7 @@ permitted** — it is all three or none, so a test result is never ambiguous
 about what it was testing.
 
 Startup order, from `RunApp()` in
-[`src/main.cpp:515`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/src/main.cpp#L515):
+[`src/main.cpp:515`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp#L515):
 
 ```
 1. LogInit()                    raduk_log.txt, crash-safe

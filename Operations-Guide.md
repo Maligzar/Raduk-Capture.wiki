@@ -312,7 +312,7 @@ Full explanation: [Image Analysis](Image-Analysis#reading-the-numbers).
 ## Before a clear night
 
 The repository carries a dedicated checklist:
-[`docs/CLEAR-NIGHT-CHECKLIST.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/CLEAR-NIGHT-CHECKLIST.md).
+[`docs/CLEAR-NIGHT-CHECKLIST.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/CLEAR-NIGHT-CHECKLIST.md).
 It is the manual test plan for anything the
 [emulator cannot settle](Emulator-and-Testing#what-the-emulator-cannot-tell-you)
 — worth reading before a night you intend to use for verification rather

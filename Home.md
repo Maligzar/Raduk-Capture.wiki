@@ -53,8 +53,8 @@ ZWO cameras that follow it, are planned. See
 
 This wiki is the deep reference: what each subsystem does, why it is built
 the way it is, and where in the source to look. It is derived from the
-source tree, [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Architecture.md)
-and [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Help.md).
+source tree, [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Architecture.md)
+and [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Help.md).
 
 ---
 

@@ -6,8 +6,8 @@ The project uses two parallel records, and the distinction matters:
 
 | Record | Is |
 |--------|-----|
-| [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Architecture.md) sections 12 and 13 | What is built, and what is **planned** |
-| [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Help.md) phase history | The record of **what shipped** |
+| [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Architecture.md) sections 12 and 13 | What is built, and what is **planned** |
+| [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Help.md) phase history | The record of **what shipped** |
 
 > **Phases 60–84 were never in the plan.** They were reactive work —
 > reviews, defect fixes, and things the rig turned out to need — rather than
@@ -50,7 +50,7 @@ injection, defocus and sensor noise; WebSocket telemetry and browser
 dashboard; session logging; profile management.
 
 **Added since v3.0 (phases 115 to 161, through v3.3.15).** Each phase's evidence,
-and what it still owes, is in [`PHASE-STATUS.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/PHASE-STATUS.md).
+and what it still owes, is in [`PHASE-STATUS.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/PHASE-STATUS.md).
 Most of these are proven on the bench and in the emulator, not yet under the
 sky.
 - **Fast targets:** lunar features (115); satellite passes, image lock and a
@@ -124,8 +124,8 @@ camera's internal buffer in the state that wedged it.
 ## Planned from 2026-11-13
 
 The order, and the reasons for it, are in
-[`ROADMAP-Next.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/ROADMAP-Next.md#next-in-order). Each phase has a
-plan in [`docs/`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/):
+[`ROADMAP-Next.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/ROADMAP-Next.md#next-in-order). Each phase has a
+plan in [`docs/`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/):
 
 | Phase | What | Why now |
 |---|---|---|
@@ -146,7 +146,7 @@ plan in [`docs/`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11
 | 161 | Focus that is safe, calibrated and stated with an error bar | From the 2026-11-14 review. 161.0 to 161.3 merged (#160); 161.4a and 161.5b in #162; 161.4b waits on a calibration run on the sky |
 
 **Rules for every phase from 146 on** (from the
-[Phase 149 plan](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/Phase149-Plan-Any-ZWO-Camera.md#rules-for-every-phase-from-146-on)):
+[Phase 149 plan](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/Phase149-Plan-Any-ZWO-Camera.md#rules-for-every-phase-from-146-on)):
 1. No camera model, resolution, pixel size or plate scale in code.
 2. Mono and colour alike.
 3. Any bit depth from 8 to 16.
@@ -167,7 +167,7 @@ plan in [`docs/`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11
 Added 2026-10-19, out of the product comparison written up in
 [Comparison With Other Software](Comparison-With-Other-Software). Seven
 phases, P5.1 to P5.7, live in
-[`docs/ROADMAP-Next.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/ROADMAP-Next.md):
+[`docs/ROADMAP-Next.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/ROADMAP-Next.md):
 exposure-midpoint SER timestamps, `ICamera` and `IFocuser` interfaces,
 the generic ASCOM path reconsidered, distribution split out of the
 very-hard phase 20, the CMake floor, fuzzing and authenticating the
@@ -186,7 +186,7 @@ past it), and P5.2 with its follow-up P5.2b, which moved the callers onto
 `ICamera` and `IFocuser` and took the vendor types out of the hot path.
 
 What each still owes is in
-[`PHASE-STATUS.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/docs/PHASE-STATUS.md),
+[`PHASE-STATUS.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/PHASE-STATUS.md),
 and the same thing is owed by all of them: **a run of
 `tests\run-tests.ps1`**. They are recorded as `GATED (mingw+wine)`, which
 is honest evidence and not the gate. P5.4's installer and release halves
@@ -264,57 +264,75 @@ and warns; the observer unwinds.
 
 ## Where the version is declared
 
-**`src/Version.h`, and nowhere else.** Everything else derives from it at
-configure time.
+**MAJOR and MINOR in `src/Version.h`; PATCH counted from git** (from
+2026-12-06, after 3.3.173, the last number written by hand; the count
+starts at 3.3.174).
 
 ```c
-#define RADUK_VERSION_W  L"2.1.0"
-#define RADUK_VERSION_A   "2.1.0"
+#define RADUK_VERSION_MAJOR     3
+#define RADUK_VERSION_MINOR     3
+#define RADUK_PATCH_ZERO_COUNT  263
 ```
 
-To bump the version, edit those two lines. Nothing else. The form must be
-`MAJOR.MINOR.PATCH` — the configure step rejects anything else — so the
-`v2.0` tag is declared as `2.0.0`.
+PATCH is the number of commits on `master`'s first-parent line, minus
+`RADUK_PATCH_ZERO_COUNT`. Every merge adds one first-parent commit, so every
+merged pull request still gets its own, higher number, which was the owner's
+rule of 2026-11-12. What changed is that no pull request writes it. Until
+3.3.172 each PR bumped a literal in `Version.h` and added a numbered row to
+the Help's Phase History; two open PRs always conflicted on both, and each
+merge sent every other PR back through the two-hour Windows CI.
+
+`master` cannot be force-pushed (the repository's ruleset), so a number never
+moves back or names two builds. A rebase merge adds one first-parent commit
+per commit, which only skips numbers.
+
+To cut a MINOR (a release milestone), raise `RADUK_VERSION_MINOR` and set
+`RADUK_PATCH_ZERO_COUNT` to the value `python tools/app_version.py
+--zero-count` prints, in one pull request; it becomes `x.y.1` when it merges.
 
 ### How it propagates
 
-`CMakeLists.txt` reads `src/Version.h` **before `project()`**, parses
-`RADUK_VERSION_A` with a regex, and uses it as the project version. It then
-expands `src/RadukCapture.rc.in` into `${CMAKE_BINARY_DIR}/RadukCapture.rc`
-and compiles that:
+`CMakeLists.txt` reads MAJOR, MINOR and the zero count **before
+`project()`**, asks git for the count, and writes
+`${CMAKE_BINARY_DIR}/generated/RadukBuildVersion.h`, which `Version.h`
+includes. It also expands `src/RadukCapture.rc.in` as before:
 
 | Consumer | Gets | Form |
 |----------|------|------|
-| Title bar | `RADUK_VERSION_A` directly, plus `main.cpp`'s compile timestamp | `2.1.0` |
-| `project(RadukCapture VERSION ...)` | Parsed from the header | `2.1.0` |
-| `FILEVERSION` / `PRODUCTVERSION` | `RADUK_VERSION_COMMA` | `2,1,0,0` |
-| `FileVersion` / `ProductVersion` strings | `RADUK_VERSION_DOT` | `2.1.0.0` |
-| Icon path in the resource | `RADUK_ICON_PATH`, absolute | — |
+| Title bar | `RADUK_VERSION_W` and the build tag, plus `main.cpp`'s compile timestamp | `3.3.174`, or `3.3.174+2.ab12cd3` |
+| Log's first line | the same, plus the commit | `3.3.174 alpha (commit ab12cd3, ...)` |
+| Sky sessions, confirmations, telemetry | `RADUK_VERSION_A`, the plain number | `3.3.174` |
+| `FILEVERSION` / `PRODUCTVERSION` | `RADUK_VERSION_COMMA` | `3,3,161,0` |
 
-The generated `.rc` is a build artefact and is not committed. The template
-`src/RadukCapture.rc.in` is. The icon is named by absolute path so the
-generated file resolves it from the build directory without depending on
-the RC compiler's include path.
+The number is taken where `HEAD` meets `origin/master`. On `master` that is
+`HEAD` and there is no tag. A branch (`try_branch.bat`) or a pull request's
+CI build shows the master build it starts from plus `+commits.hash`. With no
+git (a zip download) or a depth-1 clone, PATCH is 0 and the tag says
+`+nogit` or `+shallow`.
 
-### Three guards
+`tools/app_version.py` implements the same rule for the Python tools (the
+wiki publish stamp, `try_branch.bat`); CI compares it with CMake's answer on
+every run. Configure re-runs when `HEAD` or `origin/master` moves, and
+`build_all.bat` configures on every run anyway.
 
-Deriving a value is only an improvement if the derivation fails loudly:
+### The Phase History's new rows
+
+A pull request adds one file, `docs/phase-history/<phase>-<slug>.md`, holding
+one row with `next` for the version. No two PRs share a file. Now and then
+`python tools/phase_history.py --fold`, run on an up-to-date `master`
+checkout, writes each row into the table with the number its merge became,
+deletes the files, and goes in as a docs-only PR that conflicts with nothing.
+Until a row is folded, the feature table counts it as newer than any sky
+night, and the in-app Help does not show it yet.
+
+### Guards
 
 | Guard | Fires when | Result |
 |-------|-----------|--------|
-| `RADUK_VERSION_A` regex | The macro is missing or not `MAJOR.MINOR.PATCH` | `FATAL_ERROR` naming the file and the required form |
-| `RADUK_VERSION_W` vs `_A` | The two macros disagree — a bump that updated one and not the other | `FATAL_ERROR` printing both values |
-| `CMAKE_CONFIGURE_DEPENDS` on `Version.h` | Always | Editing the header re-runs configure on the next build, so the resource follows without a manual re-configure |
-
-That second guard matters because nothing in the compiler checks it. The
-wide macro feeds the title bar and the narrow one feeds the log and the
-resource, so a half-done bump would put two different versions in one
-binary.
-
-`file(READ)` creates no configure dependency on its own, which is what the
-third guard supplies. Without it a version bump would silently keep the
-previous number in the resource until someone re-configured by hand — the
-same class of staleness the whole arrangement exists to prevent.
+| MAJOR, MINOR, zero count regexes | A macro is missing | `FATAL_ERROR` naming it |
+| `phase_history.py --pr-guard` in CI | A PR adds a numbered row to the table (other than a fold) or puts a literal version back in `Version.h` | the PR fails, saying what to do instead |
+| `app_version.py --expect` in CI | CMake's rule and the Python rule disagree | the build fails |
+| `CMAKE_CONFIGURE_DEPENDS` on `Version.h` and git's `HEAD` log | Always | the version follows a commit, checkout or MINOR cut without a manual re-configure |
 
 ### What this replaced, and why
 
@@ -353,7 +371,7 @@ them.
 ## Version history
 
 Condensed from the help file's phase history. The full table is in
-[`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/b316eff80f2d8c11e1415dcc524efb987b5fcdf7/RadukCapture-Help.md#phase-history).
+[`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Help.md#phase-history).
 
 | Version | Highlights |
 |---------|-----------|
