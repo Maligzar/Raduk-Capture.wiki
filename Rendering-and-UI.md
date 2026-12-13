@@ -24,7 +24,7 @@ repeating here:
 > `PushAxisAlignedClip`, no offset transforms, no gap-fill hacks. The
 > preview is a true bounded box, and `y = 0` means "below the toolbar".
 
-[`src/gui/Window.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/Window.h) owns
+[`src/gui/Window.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/Window.h) owns
 the `ID2D1HwndRenderTarget` and runs the message pump; `Window::Run(fn)`
 takes the per-tick lambda that is the render loop.
 
@@ -32,8 +32,8 @@ takes the per-tick lambda that is the render loop.
 
 ## Preview renderer
 
-[`src/gui/PreviewRenderer.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/PreviewRenderer.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/PreviewRenderer.cpp)
+[`src/gui/PreviewRenderer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/PreviewRenderer.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/PreviewRenderer.cpp)
 
 Owns the debayered RGB buffer and every overlay. It is the largest GUI
 translation unit, and it owns the pixel buffers that
@@ -55,7 +55,7 @@ enum class ZoomMode { Fit, One, Two, Four };   // FIT / 50% / 100% / 200%
 
 ### GPU debayer
 
-[`src/gpu/GPUDebayer.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gpu/GPUDebayer.h)
+[`src/gpu/GPUDebayer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gpu/GPUDebayer.h)
 
 D3D11 compute shader (`cs_5_0`) converting RAW8/RAW16 RGGB to RGBA on the
 GPU. **<1 ms versus ~15 ms for the CPU path.**
@@ -208,7 +208,7 @@ directory with the same prefix:
 
 ## Night vision (`N`)
 
-[`src/gui/Theme.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/Theme.h)
+[`src/gui/Theme.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/Theme.h)
 
 The image is reduced to luminance (Rec.709) and pushed into the red
 channel, keeping detail visible while giving dark-adapted eyes far less to
@@ -276,8 +276,8 @@ mode-aware so a night-vision switch does not leak day-mode brushes.
 
 ## Control panel
 
-[`src/gui/ControlPanel.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/ControlPanel.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/ControlPanel.cpp)
+[`src/gui/ControlPanel.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ControlPanel.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ControlPanel.cpp)
 
 A `WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VSCROLL`
 window, 560 px wide, with native Win32 controls and GDI-painted sections.
@@ -314,7 +314,7 @@ refresh used to overwrite it mid-keystroke, so you could not type into it.
 
 ## Toolbar
 
-[`src/gui/ToolbarStrip.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/gui/ToolbarStrip.h)
+[`src/gui/ToolbarStrip.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ToolbarStrip.h)
 
 Three groups: acquisition, view, capture format.
 
@@ -359,6 +359,7 @@ change — without it, 38 fps `SetWindowTextW` calls made the buttons flash.
 | Rig setup | `RigSetupDialog.h` | Observer bearing, keep-out wedge, wrap limit, filter picker — drawn as a plan so stored numbers can be checked against the actual garden |
 | Site | `SiteDialog.h` | Manual site entry |
 | Align helper | `AlignHelperDialog.h` | ["Point north" in terms of your landmarks](Mount-Control#align-helper) |
+| Focus and temperature | `TemperatureWindow.h` | `Shift+T`: focus position, temperatures, humidity and cloud on one night-long axis, and focus against temperature with the model's line. See [Autofocus](Autofocus#the-focus-and-temperature-window-shiftt) |
 
 ### Notification bar
 

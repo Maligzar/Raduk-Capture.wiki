@@ -21,7 +21,7 @@ cover the difference.
 ## Why build this when other astronomy and planetary imaging applications already exist?
 
 The stated reason is coherence. From
-[`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Architecture.md):
+[`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCapture-Architecture.md):
 
 > RadukCapture exists because the astronomy stack — capture, mount control,
 > plate solving, weather-aware scoring, and eventually AI-assisted operation
@@ -133,7 +133,7 @@ whole safety argument, and it is why the class is shaped that way.
 | Slew rates | 1–9 (1× to 3°/s); jog buttons use rate 9 |
 
 Sensor and focuser facts are collected in
-[`src/profiles/TargetProfile.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/profiles/TargetProfile.h)
+[`src/profiles/TargetProfile.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/profiles/TargetProfile.h)
 alongside the hardware rails every profile value is clamped to. See
 [Configuration Reference](Configuration-Reference).
 

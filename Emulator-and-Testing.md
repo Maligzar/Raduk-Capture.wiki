@@ -15,7 +15,7 @@ clear nights.
 
 ### Camera
 
-[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/CameraEmulator.h)
+[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CameraEmulator.h)
 (984 lines — the largest emulator by far)
 
 Synthetic RAW8/RAW16 frames with a rendered planetary disc: per-planet
@@ -40,7 +40,7 @@ answer.
 
 ### Mount
 
-[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/MountEmulator.h)
+[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/MountEmulator.h)
 
 Implements `IMount`. Simulates RA/Dec drift, slewing, tracking modes, and
 `PulseGuide`.
@@ -68,7 +68,7 @@ value — which matters for anything that measures motion, like the
 
 ### Focuser
 
-[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/EAFEmulator.h)
+[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/EAFEmulator.h)
 
 Motor movement at a realistic step rate, with absolute positioning and
 temperature. Coupled to the camera's blur model through
@@ -205,7 +205,8 @@ source so nobody tries it a fourth time.
 ```bat
 build_all.bat          :: both — use this
 build_emulator.bat     :: emulator only
-launch_emulator.bat    :: build if needed, then launch
+launch_emulator.bat    :: build, then launch the emulator
+launch_hardware.bat    :: build, then launch the hardware build
 kill_radukcapture.bat  :: force-terminate a hung instance
 ```
 
@@ -213,6 +214,15 @@ kill_radukcapture.bat  :: force-terminate a hung instance
 > phases** while all development happened in the emulator configuration.
 > Both configurations now build from one script. If you only ever run one of
 > them, you will eventually ship the other one broken.
+
+> **One UI, two exes (2026-12-12).** The owner saw newer panels in the
+> emulator than at the scope. The code had no gap: both builds compile the
+> same panels, and CI (`tools/build_parity_check.py`, table in
+> `docs/Build-Parity.md`) fails if a `RADUK_EMULATOR` region ever draws one.
+> The hardware exe was simply old, because only the emulator's launcher
+> rebuilt before starting. Now both launchers do, and the app says
+> `[OUT OF DATE - rebuild]` in its title bar when it was built from an older
+> commit than its checkout.
 
 ---
 
@@ -246,7 +256,7 @@ Honest limits, worth knowing before trusting an emulator result:
 This section used to say there was no automated test suite. There is one,
 and it gates merges — corrected 2026-10-18.
 
-[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/tests/run-tests.ps1)
+[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tests/run-tests.ps1)
 builds and runs every suite in `tests\` and exits non-zero if any fails.
 That is **124 suites** as of 3.3.15 (2026-11-15). The list below is the
 first 26, kept for the record; the runner's own list is the current one.
@@ -273,7 +283,7 @@ copies the ASan runtime DLL beside them.
 > Tier 5 work was checked when the author was not at the Windows box. It
 > is evidence, not a pass: mingw accepts and rejects different things.
 > The recipe and its three known gaps are in
-> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/tests/README.md).
+> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tests/README.md).
 > It earned its keep once already, finding `AIContextBuilder.h` using
 > `uint32_t` with no `<cstdint>`, which MSVC had been hiding behind a
 > transitive include.

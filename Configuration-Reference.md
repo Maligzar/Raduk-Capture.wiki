@@ -61,7 +61,7 @@ FilterHighNm=700
 |-----|---------|---------|
 | `PlateScaleArcsecPx` | 0.203 | **Nominal** image scale. Seeds overlays and the ASTAP FOV hint. **The correction loop never uses it** — see [Tracking](Tracking-and-Guiding) |
 | `GuideRateArcsecPerSec` | 7.5 | Assumed guide rate. Calibration **measures** the real one and warns if they disagree by more than 2× |
-| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/Paths.h) |
+| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/Paths.h) |
 | `TelemetryDir` | *(empty)* | Where `telemetry.db` lives, the database every recording, drop ledger, hourly seeing and RUNS baseline goes into and that is kept forever (phase 196). Empty means `<DataRoot>\telemetry`. Point it at a big local drive; a network folder is refused (SQLite can corrupt over a share) and rows then wait in `<DataRoot>\telemetry\spool`. The daily backup goes to `<DataRoot>\telemetry\backup`. The emulator never writes it |
 | `AscomProgId` | *(empty)* | Pin an ASCOM telescope driver by ProgID, skipping discovery. Empty discovers and prefers CPWI. Discovery refuses the simulators on purpose, so an unattended start cannot silently point at a pretend mount; naming one here is how the generic ASCOM path gets exercised indoors. Also the way to reach a driver this rig refuses by default, such as `ASCOM.DeviceHub.Telescope` to share the mount with PHD2, or `ASCOM.ASIMount.Telescope` on a rig that has one |
 | `MountPort` | *(empty)* | Pin a COM port. Empty means auto-detect; a stale value falls back to auto-detect rather than failing |
@@ -135,7 +135,7 @@ profile is a named set of settings for a target that you choose to load.
 ### Keys added in phases 134 to 145
 
 The full list, with every key, is the help file's
-[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCapture-Help.md#rigini-reference).
+[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCapture-Help.md#rigini-reference).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
@@ -155,6 +155,8 @@ The full list, with every key, is the help file's
 | `AutofocusFineStage` | `1` | The edge-contrast fine pass after the coarse sweep, and alone on the Moon (145) |
 | `AutofocusChannel` | `luminance` | What the fine pass scores: `luminance` or `green` (the two green Bayer sites) (161.5b) |
 | `AutofocusMode` | `refine` | What AUTO FOCUS does: `refine` takes probes one focus zone apart around a planet already in focus and moves only when the fit calls for it, and the in-run keeper makes micro moves during RUNS; `sweep` is the old coarse-and-fine sweep. Not yet sky tested (198) |
+| `AutofocusExposure` | `standard` | What exposure AUTO FOCUS focuses at: `standard` sets the target's standard exposure and gain on the seven planets and the Moon and holds it for the run (any other target settles AE first); `auto` settles AE first on every target. Not yet sky tested (2026-12-12) |
+| `FocusPresets` | (empty) | Overrides of those standard figures, `name:ms:gain` comma separated, e.g. `Jupiter:6:320,Saturn:14:350`; each is held inside the target's range. `Star:ms:gain` covers every star profile. Empty: the built-in figures in the Help's Autofocus Routine (2026-12-12) |
 | `FocusZoneSteps` | `0` | The critical focus zone in focuser steps; `0` takes it from CALIBRATE FOCUS, else estimates it from the focal ratio and the EAF's step size (198) |
 | `GrsLonSys2` / `GrsEpoch` / `GrsDriftDegPerMonth` | `91` / `2026-06-01` / `1.75` | The Red Spot's System II longitude, its date, and its drift a month (137) |
 | `AutorunPrimeDeferMin` | `30` | On Jupiter, how long `[RUNS]` puts a due focus sweep off for the Red Spot or a moon (144) |
@@ -174,6 +176,14 @@ written, so the figure in use can be read, but it is no longer read back. The
 camera that last connected is remembered (`CameraName`, `CameraWidth`,
 `CameraHeight`, `CameraPixelUm`, `CameraColor`), so the full-sensor size and
 the names in files follow it. `TelescopeName` names the telescope.
+
+`FocalLengthMm` is the telescope's nominal figure (2032 mm for an 8" SCT). The
+spacing behind the scope changes the real one: on the owner's rig a Celestron
+T-Adapter for 8" SCT (part #93644) replaces the stock visual back. Leave
+`FocalLengthMm` at 2032 and put a solved figure in
+`PlateScaleMeasuredArcsecPx`, because the solve measures the whole train as it
+stands, and because an SCT's focal length also moves with focus. Typing a
+guessed focal length gains nothing over the nominal one.
 
 ### The three values that bias results and cannot be detected
 
@@ -297,7 +307,7 @@ Focus Position, Limit Frames, File Prefix, Notes. Values are clamped to the
 hardware rails on save, then `Save()` + `LoadAll()` + combo refresh.
 
 Two safety mechanics in that dialog
-([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp#L1614)):
+([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp#L1614)):
 `SetWindowSubclass` + `IsDialogMessageW` rather than a hand-rolled message
 loop, which never received `WM_COMMAND` and froze; and **both the main
 window and the panel** are `EnableWindow(FALSE)` for the modal duration,

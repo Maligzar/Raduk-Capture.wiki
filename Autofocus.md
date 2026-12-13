@@ -4,7 +4,7 @@ A V-curve scan of the EAF with a local three-point parabola fit, a backlash
 approach, and — the part that makes it trustworthy — a re-measurement
 afterwards that reverts the move if it made focus worse.
 
-[`src/core/AutofocusRoutine.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/AutofocusRoutine.h)
+[`src/core/AutofocusRoutine.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/AutofocusRoutine.h)
 
 ---
 
@@ -32,12 +32,12 @@ So after the coarse sweep, a fine pass:
 
 On a flat-topped, Jupiter-like curve in `tests/autofocus_saturn.cpp`, the coarse stage alone ended 187 to 547 steps from focus, and with the fine pass 2 to 34. A frame-filling Moon runs the fine pass alone. `FocuserFinalDirection` sets which way every move ends, so the last travel can push the mirror against gravity.
 
-Plan: [`Phase145-Plan-Two-Stage-Focus.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/Phase145-Plan-Two-Stage-Focus.md). None of it has run on the sky yet: clear-night items 47 and 58.
+Plan: [`Phase145-Plan-Two-Stage-Focus.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/Phase145-Plan-Two-Stage-Focus.md). None of it has run on the sky yet: clear-night items 47 and 58.
 
 ## Since v3.3.12: phase 161, safe, calibrated, with an error bar
 
 From a first-principles review on 2026-11-14. Plan:
-[`Phase161-Plan-Focus-Safety-And-Calibration.md`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/Phase161-Plan-Focus-Safety-And-Calibration.md).
+[`Phase161-Plan-Focus-Safety-And-Calibration.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/Phase161-Plan-Focus-Safety-And-Calibration.md).
 Where this page's older sections disagree with this one, this one is current.
 
 **The focuser cannot be sent somewhere by accident (161.0a).** One pure rule,
@@ -271,6 +271,27 @@ This is a good example of a threshold whose looseness is a deliberate
 statement about measurement error, not a guess.
 
 ---
+
+## Temperature and focus (`core/FocusTempModel.h`)
+
+Every sweep, and where you settled the focuser by hand afterwards, is a point: the focuser's temperature and the settled position. The model fits how many steps focus walks per degree, per target and filter, and the in-run keeper (`core/FocusRefine.h`) uses that slope only when the fit is confident.
+
+The fit is **within a night**. On an SCT the absolute focuser count moves between nights (the mirror knob, the diagonal, a new adapter), so only two sweeps of the same night, at least 1 C apart, make a slope; each night keeps its own offset. Pooling nights is what made it ask for 2,947 steps per degree on 2026-12-12. It needs 6 points, 2 nights that each changed temperature, and 2 C inside one night before the keeper may use it. Emulator sweeps are left out. `RadukCapture.exe --tool focus_replay <logs>\focus_history.jsonl --temp` prints the fit for every target.
+
+### The Focus and temperature window (`Shift+T`)
+
+`gui/TemperatureWindow.h` draws what `core/FocusEnv.h` keeps. One time axis, a point every 10 s for 12 hours, in three lanes: focus position with each autofocus run (AF) and keeper move (K) marked; temperatures (the focuser in the signal colour, the area's air, its dew point dashed, the camera sensor dim, and any plugged-in temperature dotted); humidity and cloud, 0 to 100. On the right, the model's points for the target and filter in use, each night shifted onto the latest night's offset so they share one line, with that line (solid once the model is trusted), the latest night's points filled, and a cross where focus is now when tonight has a line. The caption is the model's own words: its slope, or why it has none.
+
+The header is the part to read from across the room: the focuser's and the air's temperature, tube minus air, the dew point and how far below the air it is, humidity and cloud (amber when the weather's dew risk is elevated), the focuser's trend over the last hour, and since the last autofocus how far the temperature has moved and how many steps the model puts on that.
+
+Why these and not others:
+
+- **Humidity and cloud are context.** Dew on the corrector and thin cloud both soften the image and can pass for focus drift; the lanes let you tell them apart. Nothing fits focus to them.
+- **The sensor is not the mirror.** The EAF reads the air at the back of the tube in whole degrees, and the mirror follows some time later. Tube minus air and the trend say how far the tube still has to go: a focus set while the tube is still well above the air will walk. Both are written with every sweep (`tube_minus_air_c`, `focuser_rate_c_per_h`), so the history can later test whether a lagged temperature fits better.
+- **The trend is coarse.** Whole-degree readings over an hour's window read about 1.5 times the true rate when one step falls inside it. It says cooling fast, steady or warming; the chart shows the steps.
+- **The camera is not a thermometer.** The ASI678MC's sensor heats itself (15.8 C against the focuser's 10 C on 2026-12-12), so it is drawn dim and kept out of the model.
+
+Which temperatures there are, and their `telemetry.db` names: the EAF's (`focuser`), the camera sensor's (`camera`), the area's air and dew point from RadukCapture's own weather or Leoben (`area_air`, `area_dew_point`, source the weather source). The NexStar hand control reports no temperature. The EAF Pro's battery temperature is the battery charging, not the air. The Celestron Smart DewHeater Controller is the next one: once it can be read (over the mount's AUX bus, or an ASCOM driver), its air sensor and heater readings become more sensor names (`dew_controller_air` and so on) and up to two more lines on the chart, with nothing else changing.
 
 ## What it reports
 

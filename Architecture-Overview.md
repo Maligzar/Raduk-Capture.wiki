@@ -111,7 +111,7 @@ accidentally commanding a telescope.
 ## Data flow, one render tick
 
 The render loop at
-[`src/main.cpp:3320`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp#L3320)
+[`src/main.cpp:3320`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp#L3320)
 documents its own frame order:
 
 ```

@@ -9,8 +9,8 @@ command set.
 
 ## WebSocket server
 
-[`src/net/WebSocketServer.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/net/WebSocketServer.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/net/WebSocketServer.cpp)
+[`src/net/WebSocketServer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/net/WebSocketServer.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/net/WebSocketServer.cpp)
 
 Minimal, self-contained, pure Win32. Including a **SHA-1 implementation**
 used exactly once per client connection to compute the
@@ -90,7 +90,7 @@ server's unauthenticated `/api/store`.
 ### The parser, tested on its own
 
 The protocol lives in
-[`src/net/WsProtocol.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/net/WsProtocol.h),
+[`src/net/WsProtocol.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/net/WsProtocol.h),
 with no sockets in it, so it can be tested. Three suites gate a merge:
 
 | Suite | What it does |
@@ -134,8 +134,8 @@ channel.
 
 ## APEX telemetry
 
-[`src/net/APEXTelemetry.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/net/APEXTelemetry.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/net/APEXTelemetry.cpp)
+[`src/net/APEXTelemetry.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/net/APEXTelemetry.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/net/APEXTelemetry.cpp)
 
 A flat struct whose field names match exactly what the APEX dashboard's RC
 tab expects. `ToJSON()` uses `std::ostringstream` — **no external JSON
@@ -180,7 +180,7 @@ Both a quoted and a numeric `arg` are accepted for numeric commands.
 
 Commands arrive on the WebSocket thread and are **queued, then dispatched
 via `PostMessage` to the GUI thread** —
-[`src/main.cpp:3130`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/main.cpp#L3130).
+[`src/main.cpp:3130`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp#L3130).
 Executing `load_profile` on the socket thread would mean calling Win32
 control updates from a worker, which is the one rule the threading model
 does not bend.
@@ -189,7 +189,7 @@ does not bend.
 
 ## The dashboard
 
-[`RadukCaptureDashboard.html`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/RadukCaptureDashboard.html)
+[`RadukCaptureDashboard.html`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCaptureDashboard.html)
 is a single-file browser dashboard in the repository root (~286 KB,
 self-contained). It connects directly to the WebSocket server.
 
@@ -217,17 +217,21 @@ Two Phase 4 items remain deferred:
   `fc_running`)
 - Weather-aware capture suggestions from APEX scoring
 
-**The preview picture** (B3, 2026-10-25). A dashboard that sends
-`{"cmd":"preview","arg":"on"}` receives a small JPEG of the preview
-about twice a second, as a binary WebSocket message: at most 640
-pixels wide, auto-levelled, around 5 KB. It is a framing aid and
-nothing more -- the pixels are decimated and stretched, and raw frames
-still never cross the network. Clients that do not ask, like
-`apex_bridge.py`, are never sent one. The render loop does only the
-decimation, twice a second; encoding and sending run on a thread of
-their own, and a client too slow to keep up is skipped, then dropped
-after a 500 ms send timeout. Measured at the full sensor: capture rate
-unchanged, no drops.
+**The preview picture** (B3, 2026-10-25; sharper 2026-12-12). A
+dashboard that sends `{"cmd":"preview","arg":"on"}` receives a JPEG of
+the preview about twice a second, as a binary WebSocket message. A crop
+up to 1280 pixels wide arrives at its own size, debayered bilinearly; a
+bigger frame is averaged down (the full sensor arrives at 960x540). It
+is auto-levelled from the full 16 bits of a RAW16 frame, so a dim planet
+does not band, and encoded at quality 0.9. It is a framing aid and
+nothing more: raw frames still never cross the network. Clients that do
+not ask, like `apex_bridge.py`, are never sent one. The render loop only
+copies the frame, twice a second; decimating, encoding and sending run
+on a thread of their own, and a client too slow to keep up is skipped,
+then dropped after a 500 ms send timeout. The first version (640 wide,
+one Bayer cell per pixel, about 5 KB) was measured at the full sensor
+with capture rate unchanged and no drops; the sharper one is not yet
+measured on the rig.
 
 **The dashboard ships no real-world location.** It defaults to 0,0 and
 prompts "SET YOUR LOCATION" — see the privacy note below.
@@ -251,7 +255,7 @@ PC, and only the finished 10–50 MB stack transfers.
 ## Privacy and network posture
 
 The repository carries a
-[security review](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/SECURITY_REVIEW_2026-07-11.md)
+[security review](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/SECURITY_REVIEW_2026-07-11.md)
 from the public-release sweep. Its conclusions, in brief:
 
 **Design change made:** the application no longer ships any real-world

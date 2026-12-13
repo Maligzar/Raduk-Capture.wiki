@@ -4,8 +4,8 @@ SER v3 is the planetary standard: uncompressed, per-frame UTC timestamps,
 RAW8/RAW16 with a declared Bayer pattern. Files written here open directly
 in AutoStakkert!, Registax, Siril, and PIPP.
 
-[`src/core/SERWriter.h`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/SERWriter.h) ·
-[`src/core/SERWriter.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/SERWriter.cpp)
+[`src/core/SERWriter.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/SERWriter.h) ·
+[`src/core/SERWriter.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/SERWriter.cpp)
 
 ---
 
@@ -26,7 +26,7 @@ in AutoStakkert!, Registax, Siril, and PIPP.
   - what was on the disc as the run started (`jupiter_disc`, `JUPDISC`).
 - Each night's capture folder gains `detect_jupiter_<date>.txt` (Jupiter runs for DeTeCt's impact-flash search) and `submission_<date>.txt` (one line per Light run for a measurer or an archive).
 
-**Planned formats.** Uncompressed AVI (phase 147) and TIFF (phase 148), both behind the same `ICaptureWriter` as SER and FITS. Plans: [147](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/Phase147-Plan-AVI-Recording.md), [148](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/docs/Phase148-Plan-TIFF.md).
+**Planned formats.** Uncompressed AVI (phase 147) and TIFF (phase 148), both behind the same `ICaptureWriter` as SER and FITS. Plans: [147](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/Phase147-Plan-AVI-Recording.md), [148](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/Phase148-Plan-TIFF.md).
 
 ## File layout
 
@@ -122,7 +122,7 @@ did not make it say when the light was collected. A frame integrated over
 `exposureMs` has its light spread across that window, and the honest single
 number for it is the middle, so the capture thread now stamps
 `Timestamp::ExposureMidpointUs(Timestamp::Now(), expMs)` at
-[`src/core/CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/src/core/CaptureThread.cpp).
+[`src/core/CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CaptureThread.cpp).
 
 > **It is an estimate and the wiki should not pretend otherwise.** Arrival
 > is later than the end of exposure by the sensor readout and the USB
@@ -137,7 +137,7 @@ number for it is the middle, so the capture thread now stamps
 Frame intervals are unaffected while the exposure is steady, because both
 stamps move by the same amount; changing the exposure shifts one interval
 by half the change and nothing after it. Both properties are asserted in
-[`tests/ser_timestamp_midpoint.cpp`](https://github.com/Maligzar/RadukCapture/blob/52e0e9922056fb75709035204f6299bd85711402/tests/ser_timestamp_midpoint.cpp).
+[`tests/ser_timestamp_midpoint.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tests/ser_timestamp_midpoint.cpp).
 
 SharpCap's author has stated that SharpCap's SER timestamp is frame-arrival
 with no exposure correction while its FITS path does subtract the exposure.
@@ -225,6 +225,13 @@ one of them.
 | Use for | **Planets.** Half the data, so disk and USB keep up at high frame rates; stacking hundreds of frames recovers the precision anyway | Long exposures, faint targets, anything to be stretched hard — when a single frame has to carry the detail |
 
 Watch `LOST` in the status bar when you double the data rate.
+
+**A planet set to 16-bit is warned about** (since 2026-12-12). With a planet
+profile active and 16-bit chosen, by the profile, the `16b` button or a
+restart, the button reads `16b!`, the bar says so once, and it says so again
+each time a recording starts (`[FORMAT] recording started in 16-bit` in the
+log). Nothing is switched for you: press `8b` if you want it. Moon, star and
+DSO profiles are not warned about; the DSO profile is 16-bit by design.
 
 **Not the same as USB bandwidth.** That is a separate 40–100% slider in the
 CAMERA panel section controlling how hard the camera pushes the bus, not
