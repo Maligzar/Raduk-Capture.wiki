@@ -61,7 +61,7 @@ FilterHighNm=700
 |-----|---------|---------|
 | `PlateScaleArcsecPx` | 0.203 | **Nominal** image scale. Seeds overlays and the ASTAP FOV hint. **The correction loop never uses it** — see [Tracking](Tracking-and-Guiding) |
 | `GuideRateArcsecPerSec` | 7.5 | Assumed guide rate. Calibration **measures** the real one and warns if they disagree by more than 2× |
-| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/Paths.h) |
+| `DataRoot` | *(empty)* | Where the application keeps its own tree: captures, logs, profiles, data, and the crash log. Empty resolves at runtime, and the order is deliberate: an existing `D:\RadukCapture` is kept so the rig this was written on needs no edit and nothing moves, and only a machine that has no such directory falls back to the executable's own folder. Resolved once by [`src/core/Paths.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/Paths.h) |
 | `TelemetryDir` | *(empty)* | Where `telemetry.db` lives, the database every recording, drop ledger, hourly seeing and RUNS baseline goes into and that is kept forever (phase 196). Empty means `<DataRoot>\telemetry`. Point it at a big local drive; a network folder is refused (SQLite can corrupt over a share) and rows then wait in `<DataRoot>\telemetry\spool`. The daily backup goes to `<DataRoot>\telemetry\backup`. The emulator never writes it |
 | `AscomProgId` | *(empty)* | Pin an ASCOM telescope driver by ProgID, skipping discovery. Empty discovers and prefers CPWI. Discovery refuses the simulators on purpose, so an unattended start cannot silently point at a pretend mount; naming one here is how the generic ASCOM path gets exercised indoors. Also the way to reach a driver this rig refuses by default, such as `ASCOM.DeviceHub.Telescope` to share the mount with PHD2, or `ASCOM.ASIMount.Telescope` on a rig that has one |
 | `MountPort` | *(empty)* | Pin a COM port. Empty means auto-detect; a stale value falls back to auto-detect rather than failing |
@@ -70,12 +70,20 @@ FilterHighNm=700
 | `WsLanOpen` | 0 | `1` = a peer on a **private** address (10/8, 172.16/12, 192.168/16, 169.254/16) is admitted without the token. Needs `WsLan`. Loopback and public peers still need it -- `ws::PeerExemptFromToken` is the whole rule. The owner's decision for a trusted home network, 2026-10-25 |
 | `LeobenUrl` | *(empty)* | `http://host:port` of Leoben, the source of [weather and sky conditions](Telemetry-and-Dashboard#weather-from-leoben). Empty = off. https, paths and users are refused |
 | `LeobenToken` | *(empty)* | Leoben's `LEOBEN_API_TOKEN`, sent as `Authorization: Bearer`. Never logged |
+| `FlightSource` | internet | Phase 204.0: where live aircraft come from. `internet` = adsb.fi's open data (through `Offline`), `receiver` = a local ADS-B receiver, `off`. Never Leoben. Shown as `FLIGHTS` on the status strip, green while it answers, red while it does not |
+| `FlightReceiverUrl` | *(empty)* | `http://host:port/path` of a local receiver's `aircraft.json`, for `FlightSource=receiver` |
+| `FlightRadiusKm` | 40 | The circle round the site whose aircraft are kept, 1 to 400 km |
+| `SolveExposureMs` | 2000 | Phase 209.1: POINT SOLVE (and SOLVE TO ALIGN) takes its own frame on the full sensor, 8-bit, at this exposure, then puts the frame size, bit depth, exposure, gain and AE back before solving it. Guiding is held for the shot. `0` = off: the live frame is solved as it is. Up to 30000 |
+| `SolveGain` | 350 | The gain of that frame. Clamped to what the camera allows |
 
 #### Filter — the one that silently changes a number
 
 | Key | Meaning |
 |-----|---------|
 | `FilterName` | One of the presets, or your own label |
+| `NameConvention` | `off` (default), `WinJUPOS` or `PVOL`. Phase 192.1: a finished Light is named the convention's way from the run's UT midpoint and gets a `_winjupos.txt` sidecar (midpoint, span, central meridians, derotation need). Takes the place of `WinJuposNames`' stamp. PVOL for Jupiter only |
+| `PackageRename` | `1` (default) renames to the convention's name; `0` keeps the plain name, with the convention's name in the sidecar |
+| `ObserverCode` | The name's observer field. Empty: left out |
 | `FilterLowNm` / `FilterHighNm` | Band edges in nm. **These are what the ADC model actually uses** |
 
 Edit the edges directly for a filter that is not a preset — the SETUP picker
@@ -104,6 +112,9 @@ will then show blank rather than overwrite them.
 | `ShowAlignHelper` | 1 | `0` suppresses the align helper (set by "Don't show again") |
 | `ShowReadinessCheck` | 1 | `0` suppresses the [readiness dialog](Advisors#readiness-check); the log line and the READY button remain |
 | `NightVision` | 0 | `1` restores [night vision](Rendering-and-UI#night-vision-n) at launch |
+| `TempUnit` | F | Every temperature on screen and in Dash: `F` (Fahrenheit) or `C` (Celsius). Set by Settings (PREFS on the rail); logs and recorded data stay in Celsius |
+| `CacheStopPct` | 95 | The recording cache safety stop (phase 210.0): a recording stops, and writes every frame still in memory to disk, when its RAM write buffer is this full, in percent. 50 to 100; anything outside is held to that range and a value that is not a number reads as 95, so the file cannot turn it off. Set by Settings (PREFS on the rail), in 5% steps |
+| `SlewFrame` | Full | The frame after a GoTo to a planet (phase 217.0): `Full` opens the whole sensor and narrows to the profile's frame on the planet once PLANET LOCK locks; `ProfileROI` sets the profile's frame straight away. Anything else reads as `Full`. Set by Settings (PREFS on the rail) |
 | `AdvisoryEnabled` | 0 | `1` turns on [occasional AI advice](Advisors#advisory-loop) (`W`) |
 | `AdvisoryIntervalS` | 180 | Seconds between advice checks, 30–3600 |
 | `AutoStackOnStop` | 0 | Hand each finished recording to [AutoStakkert](Image-Analysis#autostakkert-handoff) automatically |
@@ -135,11 +146,12 @@ profile is a named set of settings for a target that you choose to load.
 ### Keys added in phases 134 to 145
 
 The full list, with every key, is the help file's
-[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCapture-Help.md#rigini-reference).
+[rig.ini reference](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/RadukCapture-Help.md#rigini-reference).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `CaptureFormat` | `ser` | `ser` or `fits`, as the toolbar's selector leaves it |
+| `CaptureFormat` | `ser` | `ser`, `fits` or `avi`, as CAPTURE's Format dropdown leaves it |
+| `StillMode` | `raw` | `raw` or `rgb`, the data TAKE TIFF writes |
 | `PanelSnap` | `1` | Panels snap together and to the screen edges (134); Shift does it per drag |
 | `DashboardAppWindow` | `1` | The dashboard opens as an app window; `0` uses the default browser |
 | `FocuserBacklashSteps` | `-1` | The focuser's backlash; `-1` uses the EAF's own figure, else 200 (139) |
@@ -151,21 +163,64 @@ The full list, with every key, is the help file's
 | `CentralObstruction` | `0.34` | Obstruction as a fraction of the aperture's diameter, for CALIBRATE FOCUS (161.3) |
 | `FocuserOvershootSteps` | `-1` | How far a one-sided move goes past before coming back; `-1` is three times the backlash figure, at least 1500 (161.2) |
 | `FocuserMaxTravelSteps` | `12000` | The furthest one focuser command may travel; a longer one is refused, and GO TO asks twice. `0` off (161.0a) |
+| `CollimateDefocusSteps` | `400` | How far COLLIMATE takes the focuser out from the last autofocus so a star is a ring; it goes back when the tool stops (187.1) |
 | `FocuserFinalDirection` | `out` | `out` (rising numbers) or `in`; set so the last travel pushes the SCT's primary toward the corrector (145) |
 | `AutofocusFineStage` | `1` | The edge-contrast fine pass after the coarse sweep, and alone on the Moon (145) |
 | `AutofocusChannel` | `luminance` | What the fine pass scores: `luminance` or `green` (the two green Bayer sites) (161.5b) |
 | `AutofocusMode` | `refine` | What AUTO FOCUS does: `refine` takes probes one focus zone apart around a planet already in focus and moves only when the fit calls for it, and the in-run keeper makes micro moves during RUNS; `sweep` is the old coarse-and-fine sweep. Not yet sky tested (198) |
-| `AutofocusExposure` | `standard` | What exposure AUTO FOCUS focuses at: `standard` sets the target's standard exposure and gain on the seven planets and the Moon and holds it for the run (any other target settles AE first); `auto` settles AE first on every target. Not yet sky tested (2026-12-12) |
+| `AutofocusRefineFit` | `parabola` | How REFINE turns its probes into a position: `parabola` is the weighted parabola through 1/score (198); `asymmetric` takes 7 probes and fits the asymmetric Lorentzian with a floor that the sweep's fine pass uses. Off by default until a night compares them, clear-night item 82 (2026-12-13) |
+| `AutofocusWalkSteps` | `8000` | How far REFINE may walk from where it began when its probes slope steadily with no peak, or it starts far from tonight's baseline (phase 198.6). `0` never walks: REFINE refuses as before. Clear-night item 161 (2026-12-20) |
+| `AutofocusFineBatches` | `4` | The sweep's fine pass takes each point's frames in this many batches spread over time, and its error from the scatter between them; `1` is one burst (2026-12-13) |
+| `AutofocusFineBatchGapMs` | `250` | The wait between those batches, ms (2026-12-13) |
+| `AutofocusVerifyAlways` | `0` | `1`: after every sweep, re-measure the start and the result under the same sky and keep the better, not only when the result reads under 90% of the start (2026-12-13) |
+| `FocuserRepeatSteps` | `-1` | How well the focuser returns to a step, 1 sigma, for the mechanical part of autofocus's error. `-1`: not measured (2026-12-13) |
+| `AutofocusExposure` | `standard` | What exposure AUTO FOCUS focuses at: `standard` sets the target's standard exposure and gain on the seven planets and the Moon and holds it for the run (any other target settles AE first); `auto` settles AE first on every target. With `standard`, the standard is shortened when the frames on screen say it would clip, checked for clipping once it is on, and your own exposure and gain go back when focus ends (2026-12-19). Not yet sky tested (items 96, 139) |
+| `AltAzModel` | `1` | `1` runs the multi-point alt-az pointing model: an ALIGN adds a model point instead of syncing the hand control, and PLANET LOCK takes its base rates from the corrected position. `0` makes every ALIGN a hand-control sync. Every ALIGN is stamped in `telemetry.db` either way (2026-12-19). Not yet sky tested |
+| `PointingModelMaxRmsArcmin` | `10` | Over this rms the pointing model is held back (GoTos use the hand control) and the next ALIGN starts it again, archiving the old points as `data\pointing_model_<date>.csv` (phase 218.0). Not yet sky tested (item 169) |
+| `LockAltCatchup` | `1` | PLANET LOCK adds the altitude motor's measured shortfall (its own reading against the command, every 2 s) to the altitude command, up to the axis's rate and 8 "/s, and keeps the calibration when a lock is lost that way; `0` is the law before (phase 218.0). Not yet sky tested (item 166) |
+| `LockAltPreloadMs` | `1500` | Before PLANET LOCK's setup measurement, the altitude axis turns 10 "/s faster for this long the way it is turning, to load its gears; `0` turns it off (phase 218.0) |
+| `LockAltSlackTakeUpAs` | `0` | Arcseconds the altitude motor is driven the new way, at 30 "/s, when the sky model says the axis reverses during a lock, to cross the gears' slack at once; `0` (the default) is off, at most 120. Set it near your slack (20 to start); more than the slack pushes the planet off by the difference (phase 218.0). Not yet sky tested (item 167) |
 | `FocusPresets` | (empty) | Overrides of those standard figures, `name:ms:gain` comma separated, e.g. `Jupiter:6:320,Saturn:14:350`; each is held inside the target's range. `Star:ms:gain` covers every star profile. Empty: the built-in figures in the Help's Autofocus Routine (2026-12-12) |
 | `FocusZoneSteps` | `0` | The critical focus zone in focuser steps; `0` takes it from CALIBRATE FOCUS, else estimates it from the focal ratio and the EAF's step size (198) |
 | `GrsLonSys2` / `GrsEpoch` / `GrsDriftDegPerMonth` | `91` / `2026-06-01` / `1.75` | The Red Spot's System II longitude, its date, and its drift a month (137) |
 | `AutorunPrimeDeferMin` | `30` | On Jupiter, how long `[RUNS]` puts a due focus sweep off for the Red Spot or a moon (144) |
-| `TimeServer` | `pool.ntp.org` | The NTP server for the mutual-event clock check (141) |
+| `TimeServer` | `pool.ntp.org` | The NTP server for the clock check (141); `host:port` names a port other than 123 |
 | `LeobenUrl` / `LeobenToken` | empty | Weather, and the seeing forecast, from Leoben on the home network |
 | `ArchiveFolder` | empty | A folder on the slow drive; finished recordings move there from the capture folder, verified before the original is deleted. Empty is off (183.7) |
 | `ArchiveKeep` | `all` | `all` keeps every raw frame; `best N` (1 to 90) keeps the best N% of each SER plus a 16-bit stack (183.7) |
 | `ArchiveAfterMinutes` | `30` | How old a recording must be before it moves (183.7) |
 | `QuickStackPercent` | `25` | The share of frames PLAY's QUICK STACK keeps, 1 to 100 (183.2b) |
+| `FactWording` | `1` | The object panel's facts (214.0): `1` lets the local AI choose and word each one, checked against its source; `0` shows the knowledge base's words only |
+| `FactModel` | `llama3.2:3b` | The Ollama model that words them, on this PC (the assistant's server, localhost:11434) |
+| `FactThreads` | `2` | The CPU threads the model may use for them, 1 to 16 |
+| `FactRotateMinutes` | `0` | `0` changes the fact with the screen rotation (`ScreenRotateMinutes`, or every 15 minutes if that is off); a number changes it on its own timer |
+
+### Databases (phase 206.0, section `[Databases]`)
+
+Written by the DB window; edit only with the app closed.
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `Destination` | empty | The folder backups go to (a drive or `\\PC\share`); they land in `RadukCaptureBackups` inside it |
+| `AutoBackup` | `0` | `1` backs up on its own (at most every `AutoEveryHours`, never while recording, only when the destination answers) |
+| `AutoEveryHours` | `24` | How often auto backup may run |
+| `WarnGb` | `25` | The size, in GB, the growing databases are warned at (80% of it shows in the window) |
+| `Keep` | `5` | Backups kept at the destination; `0` keeps all |
+| `LastBackupUtcMs`, `LastBackupBytes`, `LastBackupFile`, `LastTryUtcMs`, `LastResult` | | The last good backup and the last try, kept by the app |
+
+### LOCATE, CHASE and the lock's offset (phase 208, section `[Rig]`)
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `LocateMaxDeg` | `1.0` | How far LOCATE searches round a GoTo's target, degrees on each axis |
+| `LocateTimeLimitSec` | `900` | LOCATE's (and a chase's) time limit; it ends back at the starting point |
+| `LocateSettleSec` | `1.0` | The settle after each step before it looks |
+| `LocateReturnHome` | `point` | Back to the starting point, to look there, after every look (the owner's choice, 2026-12-20); `ring` only between rings; `off` never (208.0) |
+| `ChaseMaxAgeSec` | `900` | How long after the planet left the frame LOCATE still chases it rather than searching round the target (208.0) |
+| `ChaseMaxDeg` | `1.5` | How far a chase goes from where the planet was last seen, degrees (208.0) |
+| `ChaseFallTauSec` | `3` | How fast an altitude runaway is taken to slow once the motor stops, seconds (208.0) |
+| `GoToLockOffset` | `1` | `1` aims each GoTo, and LOCATE's centre, by the last centred lock's offset (the hand control against the sky) when the alt-az model is not applied; `0` off (208.1) |
+| `GoToLockOffsetMaxMin` | `45` | How old that offset may be, minutes (208.1) |
 
 ### The imaging train (phase 149.0)
 
@@ -184,6 +239,25 @@ T-Adapter for 8" SCT (part #93644) replaces the stock visual back. Leave
 `PlateScaleMeasuredArcsecPx`, because the solve measures the whole train as it
 stands, and because an SCT's focal length also moves with focus. Typing a
 guessed focal length gains nothing over the nominal one.
+
+**Set once per train (2026-12-14).** The focal length in use is your own
+figure if you gave one, else the one set for this train, else nominal. The
+train is `TelescopeName`, `TrainOptics` (the adapter and anything else
+between scope and camera, default `Celestron T-adapter`), the camera and
+its pixel size, `FocalReducer` and `ADCFitted`. With nothing set for the
+train, the app measures Jupiter's width in the newest earlier night's
+recordings made with it and uses that figure only when it rules nominal out
+by more than two of its uncertainties. The decision is written once and then
+left alone until the train changes or you press **Measure again** in SETUP.
+
+| Key | Meaning |
+|-----|---------|
+| `TrainOptics` | What sits between the telescope and the camera besides a reducer, Barlow or ADC. Part of the train. |
+| `FocalLengthOverrideMm` | Your own focal length in mm; wins over everything. 0 = none. |
+| `FocalLengthSetTrain` | The train the focal length was set for. Written by the app. |
+| `FocalLengthSetAdopted` | 1 when the measured figure is in use, 0 when nominal was kept. Written by the app. |
+| `FocalLengthSetMeasuredMm` / `FocalLengthSetSigmaMm` | What was measured, with its uncertainty; 0 when nothing could be. Written by the app. |
+| `FocalLengthSetWhen` / `FocalLengthSetFrom` | The recordings it came from. Written by the app. |
 
 ### The three values that bias results and cannot be detected
 
@@ -307,7 +381,7 @@ Focus Position, Limit Frames, File Prefix, Notes. Values are clamped to the
 hardware rails on save, then `Save()` + `LoadAll()` + combo refresh.
 
 Two safety mechanics in that dialog
-([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp#L1614)):
+([`src/main.cpp:1614`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/main.cpp#L1614)):
 `SetWindowSubclass` + `IsDialogMessageW` rather than a hand-rolled message
 loop, which never received `WM_COMMAND` and froze; and **both the main
 window and the panel** are `EnableWindow(FALSE)` for the modal duration,

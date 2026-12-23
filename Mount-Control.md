@@ -5,8 +5,8 @@ intermediary. This page covers the protocol, the threading, and the safety
 machinery — of which there is a lot, because a runaway alt-az fork can
 damage itself.
 
-[`src/core/NexStarMount.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/NexStarMount.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/NexStarMount.cpp)
+[`src/core/NexStarMount.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/NexStarMount.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/NexStarMount.cpp)
 
 ```
 StarSense hand control
@@ -220,7 +220,7 @@ plus a 500 ms settle, so a manual nudge does not fight the correction loop.
 
 ## Motion monitor
 
-[`src/gui/MotionMonitor.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/MotionMonitor.h)
+[`src/gui/MotionMonitor.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/MotionMonitor.h)
 
 A trail at the bottom of the mount controller showing where the telescope
 has actually moved over the last ten seconds, with current speed:
@@ -256,7 +256,7 @@ exists to cancel.
 
 ## Cord wrap
 
-[`src/core/CordWrap.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CordWrap.h)
+[`src/core/CordWrap.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CordWrap.h)
 
 An alt-az fork rotates in azimuth with the USB3 camera cable, the EAF
 cable, power, and serial all hanging off the moving part. Enough rotation
@@ -326,6 +326,26 @@ it show `BELOW HORIZON` in red and the `SLEW` button is not offered at all.
 
 ---
 
+## HOME when Quick Align came first (phase 199.2, not yet sky tested)
+
+HOME is the motor-count position the app takes as the Quick Align
+position. Before 199.2 it was recorded only if the app watched the hand
+control read the Quick Align position (alt 0, az 0) while aligned. On
+2026-12-17 Quick Align was done on the hand control before the app started,
+so no home was ever recorded.
+
+Now a mount found aligned at start gets a home worked out from where the
+hand control reads alt 0 az 0, the short way, converted into motor counts
+with the per-axis ratio phase 201 measures. It shows as **HOME ?**, and HOME
+asks before its first move. A saved home (`mount_home.txt`) or one recorded
+at the Quick Align position still wins over a worked-out one.
+
+The NexStar `J` (aligned?) reply counts only as `0#` or `1#`
+(`core/AlignmentFilter.h`). A gain of alignment is believed at once, a loss
+only after three valid "not aligned" answers in a row, and each change is
+logged as `[NexStarMount] Alignment: ...`. Readiness shows a Quick Align
+made before launch as aligned. Clear-night item 134.
+
 ## Align helper
 
 Phase 67 step 4. The problem: a one-point align needs the mount pointed
@@ -353,6 +373,23 @@ outcomes rather than one:
 - `Synced … mount refused tracking`
 - `Mount refused the sync`
 
+The planets and the Moon in the list come from the sky map's own
+ephemeris (`sky/AlignBodies.h`, 2026-12-19), so an ALIGN and a GoTo on the
+same body give the mount the same J2000 position, and the same equinox of
+date position at the hand control; `tests/align_bodies.cpp` holds them to
+it. Until then the list kept its own table, precessed Jupiter and Saturn
+twice, and synced the mount 0.39 degrees off them. The Moon is topocentric,
+as the map draws it. The shared ephemeris is `sky/Planet94.h` (Simon et
+al. 1994, translated from ERFA's `eraPlan94`, with light time), within
+about a minute of arc for every planet; the mean elements it replaced had
+Uranus 1.0 and Neptune 0.6 degrees off. See
+[Sky, GoTo and Plate Solving](Sky-GoTo-and-Plate-Solving). Not yet tested
+on the mount (clear-night items 154 and 155).
+
+With `AltAzModel=1` an ALIGN adds a point to the alt-az pointing model in
+place of a hand-control sync; see
+[Sky, GoTo and Plate Solving](Sky-GoTo-and-Plate-Solving#alt-az-model-points-on-the-sky-2026-12-19).
+
 ---
 
 ## Site and clock
@@ -369,6 +406,33 @@ makes alt-az tracking possible at all. Site resolution order:
 `manual`**: a surveyed coordinate must not be replaced by a WiFi estimate.
 See [Configuration Reference](Configuration-Reference) and
 [Sky, GoTo and Plate Solving](Sky-GoTo-and-Plate-Solving).
+
+## LOCATE and CHASE (phase 208, not yet sky tested)
+
+LOCATE is one button with two searches, both step-and-look at the full sensor,
+each step a short hand-control GoTo (`core/LocateSearch.h`):
+
+- **A chase**, when PLANET LOCK was on and the planet left the frame no more than
+  `ChaseMaxAgeSec` ago. `core/ChaseSolve.h` reads the last 20 s of frames
+  through the lock's calibration (kept after an abandon discards it) and the hand
+  control's position at the loss: an altitude runaway, a stick-slip snap, a drift
+  on the hand control, a drift while locked, or a jolt, and where the planet is
+  now as an ellipse along its path. Look points go nearest the prediction first,
+  none past `ChaseMaxDeg` from the last sighting, each aimed at the prediction at
+  the moment of the move, in the hand control's own frame. It runs only when
+  LOCATE is pressed; the loss is offered once on the bar.
+- **Round the target**, otherwise: the GoTo's target where it really is now,
+  aimed by the alt-az model or the last centred lock's offset (`core/PointingOffset.h`),
+  in rings out to `LocateMaxDeg`.
+
+After every look it goes back to the starting point and looks there
+(`LocateReturnHome`). The horizon or a 10 degree floor, the slew bounds, cord
+wrap and the Sun guard refuse points as before. A planet found off the middle
+quarter is centred by one GoTo before PLANET LOCK starts: on 2026-12-11 LOCATE
+found Saturn 0.35 deg off, at the frame's edge, and the lock's calibration
+refused to start there. Every held, centred lock also measures the hand control
+against the sky; the next GoTo is aimed by it, and a jump past 0.05 deg is
+reported as a slip. Clear-night items 145 and 146.
 
 ---
 

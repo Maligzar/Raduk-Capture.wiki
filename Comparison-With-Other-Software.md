@@ -34,9 +34,9 @@ below as a statement about the date given beside it, and read the
 [limitations section](#what-this-comparison-could-not-establish) before
 repeating any vendor-sourced fact elsewhere. The full working is in two
 reports in the repository:
-[`reports/Astronomy capture software comparison.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/reports/Astronomy%20capture%20software%20comparison.md)
+[`reports/Astronomy capture software comparison.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/reports/Astronomy%20capture%20software%20comparison.md)
 (October, with a December progress section) and
-[`reports/Competitive rescore 2026-12-05.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/reports/Competitive%20rescore%202026-12-05.md).
+[`reports/Competitive rescore 2026-12-05.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/reports/Competitive%20rescore%202026-12-05.md).
 
 ---
 
@@ -182,7 +182,7 @@ would not render, so whether any of that touched ASICap is unknown.
 
 - **Throughput, 6 to 6.5.** About 84,000 frames recorded on real hardware
   with none lost: 20,374 frames across three Uranus runs on 2026-11-07,
-  audited from the SER trailers ([`docs/QUALIFICATION.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/QUALIFICATION.md)),
+  audited from the SER trailers ([`docs/QUALIFICATION.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/docs/QUALIFICATION.md)),
   and 63,891 on the hazy Saturn night of 2026-11-21 (quoted from the phase
   172 plan, not yet re-audited). It earns half a point and no more, because
   **every run was exposure-limited** at roughly a tenth of the camera's USB
@@ -287,9 +287,9 @@ is why a capture application writing it is I/O-bound rather than
 CPU-bound. **FITS arrived in phase 106** as one cube per run with a
 `FRAMES` table of `MJD_MID` and `SHARPNESS`, a SER/FITS selector, and
 `[STACK]` to open it in AutoStakkert. It is the output that reaches a
-deep-sky or photometric workflow. AVI (phase 147) and TIFF (phase 148) are
-planned at the owner's request; October argued FITS should come first, and
-it did ([Recording and SER Format](Recording-and-SER-Format)).
+deep-sky or photometric workflow. AVI (phase 147) and TIFF stills (phase
+148.1) followed at the owner's request, written and bench-tested in December
+2026; October argued FITS should come first, and it did ([Recording and SER Format](Recording-and-SER-Format)).
 
 ---
 
@@ -305,7 +305,7 @@ estimate". RadukCapture did the same until late October.
 What changed is P5.1, merged 2026-10-30: `CaptureThread` now stamps **the
 midpoint of integration**, arrival time minus half the exposure, before
 the frame reaches the writer
-([`CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CaptureThread.cpp)),
+([`CaptureThread.cpp`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CaptureThread.cpp)),
 gated by `tests/ser_timestamp_midpoint.cpp` under MSVC. That makes
 RadukCapture the only product here known to write exposure midpoints into
 SER. FireCapture's behavior is unconfirmed; ASICap's is unknown.
@@ -332,8 +332,8 @@ P5.1 is what moved it ahead.
 
 | | SharpCap | FireCapture | ASICap | RadukCapture |
 |---|---|---|---|---|
-| Video output | SER, AVI | SER, AVI (16-bit removes AVI) | AVI (8-bit), SER (16-bit) | SER v3; FITS cube per run |
-| Still output | PNG, TIFF, FITS above a 5 s exposure | FIT, TIF | none found | none yet (TIFF snapshot planned, phase 148) |
+| Video output | SER, AVI | SER, AVI (16-bit removes AVI) | AVI (8-bit), SER (16-bit) | SER v3; FITS cube per run; AVI (8-bit, Y800) |
+| Still output | PNG, TIFF, FITS above a 5 s exposure | FIT, TIF | none found | TIFF, 8 or 16 bit, RAW or RGB (TAKE TIFF, phase 148.1) |
 | Per-frame timestamps | SER arrival-time; FITS corrected | Unconfirmed; WinJUPOS filenames built in | **Open question** | Exposure midpoint by construction, in SER and FITS |
 | Live stacking | Planetary Live Stacking with wavelets (4.1) | Not evidenced | None found | Live stack of the best preview frames, 16-bit with sub-pixel shifts, wavelet sharpening, and SAVE (phase 183.1, written 3.3.148, untested on a camera) |
 | Planet centering / tracking | Not evidenced as a planetary feature | AutoAlign, three modes; AutoGuide off the main camera | No equivalent found | Measured 2x2 pulse-to-pixel solve, closed loop at sky rates; confirmed on the sky |
@@ -492,11 +492,11 @@ contribution pool is closed by design rather than merely small.
 ## Where RadukCapture genuinely leads
 
 **The emulator is the clearest technical differentiator in the project.**
-[`CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CameraEmulator.h)
+[`CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CameraEmulator.h)
 is 2,159 lines rendering synthetic RAW8/RAW16 frames with per-planet discs
 sized from the ephemeris, surface rotation, moons, stars, turbulence,
 defocus blur, and per-pixel noise, and
-[`MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/MountEmulator.h)
+[`MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/MountEmulator.h)
 implements the real `IMount` and exposes `GetPointingErrorArcsec()`, which
 the camera emulator uses to render the planet displaced from center, so the
 full `CentroidTracker` loop closes in software. `RADUK_EMU_FAULT` injects
@@ -507,7 +507,7 @@ standard anywhere in this field. See [Emulator and Testing](Emulator-and-Testing
 
 **Guide calibration is measured rather than assumed, and it works on the
 sky.**
-[`GuideSolve.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/GuideSolve.h)
+[`GuideSolve.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/GuideSolve.h)
 pulses east, observes where the centroid went, pulses north, repeats, and
 derives a 2x2 matrix from pulse milliseconds to pixels that already
 contains the camera's rotation in the focuser, the mirror flip, and the
@@ -530,7 +530,7 @@ found in a mainstream capture application.** It implements Edlen (1966)
 refractivity and evaluates dispersion across the band of the filter
 actually fitted rather than a fixed 400/700 nm, with site elevation feeding
 the pressure term
-([`ADCAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/ADCAssistant.h)),
+([`ADCAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/ADCAssistant.h)),
 and since phase 168 RGB ALIGN shifts the color channels by exactly the
 dispersion it computes. FireCapture's ADC tuning aids are the nearest
 competitor and a different thing: an alignment aid, not a dispersion
@@ -558,7 +558,7 @@ depth below 9. What October listed here and has since been done is in
 - **The ASCOM refusal list still applies to discovery.** `ASIMount`,
   `ASIFocuser`, `DeviceHub`, `JustAHub`, `OmniSim`, `Simulator`, and
   `ScopeSim` are refused by default
-  ([`ASCOMMount.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/ASCOMMount.h)),
+  ([`ASCOMMount.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/ASCOMMount.h)),
   but naming a driver as `AscomProgId` in `rig.ini` bypasses the list, so
   any ASCOM mount, a simulator included, can be used on purpose. No mount
   other than the 8SE has been run that way.
@@ -566,7 +566,7 @@ depth below 9. What October listed here and has since been done is in
   source-only pre-release, closed to testers; the earlier v1.1.2, v2.0, and
   v3.0 releases were withdrawn because they advertised unproven features
   as working.
-- **No AVI or TIFF**, no polar alignment (the 8SE is alt-az with no wedge),
+- **AVI and TIFF stills are bench-tested only** (phases 147, 148.1), no polar alignment (the 8SE is alt-az with no wedge),
   no multi-camera or guide camera (phase 149.4), no filter wheel
   (phase 149.5).
 - **No FWHM or Bahtinov star-focus aid**, and the planetary autofocus has
@@ -577,8 +577,9 @@ depth below 9. What October listed here and has since been done is in
   derived from the camera's pixel size and `rig.ini`'s focal length
   (phase 149.0, written, untested), with a measured override; it has still
   never been checked against a solved field on the sky. The IMX678's HCG
-  gain floor of 182 and roughly 2000 focuser steps per mm at f/10 remain
-  constants.
+  gain floor of 182 remains a constant. The focuser's scale is now one
+  derived figure, 4.06 um of focal plane a step (`src/core/FocusOptics.h`,
+  2026-12-13), until CALIBRATE FOCUS measures this rig's.
 - **Windows-only by construction**, deliberately.
 - **PolyForm Noncommercial**, kept by decision, with a bus factor of 1.
 
@@ -725,7 +726,7 @@ Superseded when it is the mount path tried first**, corrected under P5.3.
 > and in the [Code Map](Code-Map) table, not the header's, and the research
 > behind this page inherited the error from the wiki rather than from the
 > source. The source says the opposite:
-> [`src/main.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp)
+> [`src/main.cpp`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/main.cpp)
 > calls `ASCOMMount::FindCPWIDriver()` before anything else on the hardware
 > build and falls back to NexStar direct, and CPWI is the first preferred
 > ProgID rather than a blacklisted one. The error is left described here

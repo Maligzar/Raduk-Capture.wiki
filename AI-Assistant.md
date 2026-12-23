@@ -23,11 +23,11 @@ button opens the chat panel.
 - a written, scored check deciding the models and the scope;
 - both scenarios tested, including the switch between them.
 
-Plan: [`Phase152-Plan-AI-Assistant-Revisited.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/Phase152-Plan-AI-Assistant-Revisited.md).
+Plan: [`Phase152-Plan-AI-Assistant-Revisited.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/docs/Phase152-Plan-AI-Assistant-Revisited.md).
 
 ## The client
 
-[`src/core/AIAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/AIAssistant.h)
+[`src/core/AIAssistant.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/AIAssistant.h)
 
 Phase 50. WinHTTP streaming client against `localhost:11434/api/chat`. No
 SDK, no external dependency beyond `winhttp.lib`.
@@ -53,7 +53,7 @@ of a garden, no API key, and no cost per question.
 
 ## Context assembly
 
-[`src/core/AIContextBuilder.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/AIContextBuilder.h)
+[`src/core/AIContextBuilder.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/AIContextBuilder.h)
 
 Six blocks, refreshed on every message:
 
@@ -202,8 +202,8 @@ the state the model cannot see it.
 
 ## Object knowledge base
 
-[`src/core/ObjectKnowledgeDB.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/ObjectKnowledgeDB.h) ·
-built by [`tools/build_knowledge_db.py`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tools/build_knowledge_db.py)
+[`src/core/ObjectKnowledgeDB.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/ObjectKnowledgeDB.h) ·
+built by [`tools/build_knowledge_db.py`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/tools/build_knowledge_db.py)
 
 Phase 50a. Queries `data/object_knowledge.db` (~2.4 MB SQLite) and returns
 a rich multi-paragraph context block for any object:
@@ -233,8 +233,8 @@ needs nothing but a compiler.
 
 ## The chat panel
 
-[`src/gui/AIChatPanel.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/AIChatPanel.h) ·
-[`src/gui/ObjectInfoPanel.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ObjectInfoPanel.h)
+[`src/gui/AIChatPanel.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/AIChatPanel.h) ·
+[`src/gui/ObjectInfoPanel.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/ObjectInfoPanel.h)
 
 Direct2D-rendered, streams tokens as they arrive, follows night vision like
 the rest of the interface. The object info panel surfaces knowledge-base
@@ -242,16 +242,66 @@ content for the selected target without a question being asked.
 
 ---
 
+## The object panel's facts (phase 214.0)
+
+[`src/core/ObjectFacts.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/ObjectFacts.h) ·
+[`src/core/FactWorker.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/FactWorker.h) ·
+[`src/core/OllamaTransport.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/OllamaTransport.h)
+
+The object panel (`Shift+I`) shows one fact at a time and changes it with the
+screen rotation. The facts are the knowledge base's own sentences (summary,
+discovery notes, mythology, imaging notes) and sentences built from
+`telemetry.db` about this telescope's recordings of the target. The model's
+job is narrow: it is given four of them, picks the one a passer-by would find
+most interesting and words it in one sentence. The owner's rule, 2026-12-20:
+"I don't want anything making anything up."
+
+**The check, `GroundedIn`.** A worded line is used only if:
+
+- every number in it is a number in its source, in the source's order;
+- every content word in it is a word of its source (matched by stem:
+  `observed` and `observation`), in the source's order, apart from the
+  target's own name, which may stand where the source says "It";
+- it has exactly as many negations as its source (`n't` counts);
+- it is one sentence, at most 45 words and not more than 10 longer than its
+  source.
+
+Only a short list of function words (`the`, `of`, `is`, `has` ...) may be
+added. Anything that can change a claim (`more`, `only`, `first`, `largest`,
+`never`) is a content word and has to come from the source. A line that
+fails is not shown: the fact goes up word for word. What it cannot catch,
+said plainly: it is lexical. A line built only from the source's words in
+the source's order, numbers and negations intact, passes even if it shifts
+the meaning. The order rule stops the common case, a sentence that names
+Galileo first and Huygens later becoming "Huygens first saw the rings".
+`tests/object_facts.cpp` tries each known way a small model drifts.
+
+**Never in the way of a capture.** Three lines are made ahead; a rotation
+shows one at once and only then is the next asked for, so the panel never
+waits. No request is made while a recording runs, and one in flight is
+cancelled (the request handle is closed, and Ollama stops when its client
+goes). The worker thread runs in background mode, and the model is held to
+`FactThreads` CPU threads (2). After the model fails to answer it is left
+alone for 10 minutes. Not measured yet: what one request costs on
+StarMachine's CPU (clear-night item 153).
+
+**The database's own problem.** The summaries were fetched from Wikipedia
+by name, and 163 of 701 are another article: a disambiguation page, or a
+namesake (the star Ain got the French department, NGC 4435 the human eye).
+`SummaryUsable` keeps them off the screen; the hand-written fields stay.
+
+---
+
 ## Relationship to the advisory loop
 
-| | Chat panel | [Advisory loop](Advisors#advisory-loop) |
-|---|---|---|
-| Trigger | You ask | Rig state changed, interval elapsed, not recording |
-| Context | Full help file plus full snapshot | Compact digest |
-| Output | Streamed conversation | One short line in the notification bar |
-| Can act on the rig | No | **No — structurally.** Holds no device references at all |
-| Model decides what to say | Within the given context | **No.** Conditions are detected in C++; the model only phrases one |
-| Client | Its own | Its own, so the two never block each other |
+| | Chat panel | [Advisory loop](Advisors#advisory-loop) | Object panel facts |
+|---|---|---|---|
+| Trigger | You ask | Rig state changed, interval elapsed, not recording | The screen rotation; not recording |
+| Context | Full help file plus full snapshot | Compact digest | Four facts from the knowledge base and `telemetry.db` |
+| Output | Streamed conversation | One short line in the notification bar | One sentence on the object panel |
+| Can act on the rig | No | **No — structurally.** Holds no device references at all | No |
+| Model decides what to say | Within the given context | **No.** Conditions are detected in C++; the model only phrases one | Which fact; its words are checked against the fact |
+| Client | Its own | Its own, so the two never block each other | Its own (`OllamaTransport`), one request at a time |
 
 ---
 

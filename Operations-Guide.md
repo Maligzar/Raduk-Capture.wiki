@@ -131,9 +131,11 @@ When it is done it reports what it found:
   failing.** Read the suggestion and try again.
 - "Focus not bracketed" → true focus is outside the ±3000-step range it
   searched. Focus roughly by hand first, then re-run.
-- `AF done: pos=168214 ±9` → the ±9 is the fine pass's error bar in steps,
-  from resampling its frames; a lower bound, since neighbouring frames share
-  their seeing.
+- `AF done: pos=168214 ±9` → the ±9 is the fine pass's error bar in steps:
+  since 2026-12-14 a 68% bar, with the 95% bar in the log's `[AF] Fine fit`
+  line, calibrated on the simulated sky
+  ([Autofocus](Autofocus), section 9.3). It covers the fit, not the
+  focuser's own repeatability.
 
 On the first clear night, after an autofocus, hold `Ctrl` and click AUTO
 FOCUS to run **CALIBRATE FOCUS**. It takes a few minutes, ends where it
@@ -312,7 +314,7 @@ Full explanation: [Image Analysis](Image-Analysis#reading-the-numbers).
 ## Before a clear night
 
 The repository carries a dedicated checklist:
-[`docs/CLEAR-NIGHT-CHECKLIST.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/docs/CLEAR-NIGHT-CHECKLIST.md).
+[`docs/CLEAR-NIGHT-CHECKLIST.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/docs/CLEAR-NIGHT-CHECKLIST.md).
 It is the manual test plan for anything the
 [emulator cannot settle](Emulator-and-Testing#what-the-emulator-cannot-tell-you)
 — worth reading before a night you intend to use for verification rather

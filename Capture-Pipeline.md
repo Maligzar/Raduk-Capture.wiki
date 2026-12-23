@@ -35,7 +35,7 @@ flowchart LR
 
 ## The frame slot state machine
 
-[`src/core/FrameSlot.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/FrameSlot.h)
+[`src/core/FrameSlot.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/FrameSlot.h)
 
 ```
 FREE ──> WRITING ──> READY ──> READING ──> FREE
@@ -75,7 +75,7 @@ struct FrameSlot {
 
 ## Preview ring buffer
 
-[`src/core/RingBuffer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/RingBuffer.h)
+[`src/core/RingBuffer.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/RingBuffer.h)
 
 ### Allocation
 
@@ -162,7 +162,7 @@ A leaked slot is a permanent capacity loss. The render loop's
 
 ## Write buffer
 
-[`src/core/WriteBuffer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/WriteBuffer.h)
+[`src/core/WriteBuffer.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/WriteBuffer.h)
 
 Simpler, because the consumer is strictly sequential: a `ready` flag per
 slot plus monotonic `m_writePos` / `m_readPos`.
@@ -196,11 +196,37 @@ absorbs about **10 seconds** of complete disk stall. `Pending()` is what
 the `BUF` bar in the status panel displays — a rising value means the disk
 is not keeping up and an overrun is approaching.
 
+(Since then the buffer is sized to the run: up to 4,096 slots and half the
+free RAM, `PlanWriteBufferSlots`.)
+
+### The safety stop (phase 210.0)
+
+[`src/core/CacheGuard.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CacheGuard.h)
+
+A full write buffer refuses frames, and the run would go on with holes in
+it. So after each successful `Push()` the producer checks
+`Pending() * 100 >= CacheStopPct * NumSlots()` (95 by default, `rig.ini`
+`CacheStopPct`, set in Settings in 5% steps from 50 to 100). At the stop it
+sets `DiskStop::CacheFull` with a compare-exchange (a `DiskFull` or
+`WriteFailed` the writer raised first stands) and returns: no lock, no
+log write, nothing that can wait on the TIME_CRITICAL capture thread. From
+then on `SubmitFromCaptureThread` refuses every frame **without counting a
+drop**. The writer thread logs the trip once; `RecordingController` sees
+the flag on its next pass and calls `RequestStop`, the same path as a full
+disk, so the drain runs on the writer's thread with FLUSHING on the panel
+and the window thread free. `Pending()` is the producer's own write
+position less the reader's, so between the push and the check it can only
+fall: the run never stops later than the threshold. At 100% the push that
+fills the last slot raises the flag, so even then nothing is dropped.
+`SetCacheStopPct()` changes it during a run (an atomic read per frame).
+`CacheFillWatch` turns the fill rate into the RAM line's "stop at 95% in
+~m:ss".
+
 ---
 
 ## Recording orchestration
 
-[`src/core/CaptureManager.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CaptureManager.h)
+[`src/core/CaptureManager.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CaptureManager.h)
 
 Note where the recording tap sits: **the capture thread does not know
 recording exists.** It only ever feeds the preview ring. `CaptureManager`
@@ -276,7 +302,7 @@ drives the amber "GATED (waiting)" indicator; false shows the green STOP.
 
 Since Phase 84 there is **one shared capture-format path** replacing three
 divergent copies, at
-[`src/main.cpp:1963`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/main.cpp#L1963).
+[`src/main.cpp:1963`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/main.cpp#L1963).
 Changing resolution or bit depth:
 
 1. Closes any current recording — **a SER file cannot change format

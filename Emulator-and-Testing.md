@@ -15,7 +15,7 @@ clear nights.
 
 ### Camera
 
-[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/CameraEmulator.h)
+[`src/core/CameraEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/CameraEmulator.h)
 (984 lines — the largest emulator by far)
 
 Synthetic RAW8/RAW16 frames with a rendered planetary disc: per-planet
@@ -40,7 +40,7 @@ answer.
 
 ### Mount
 
-[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/MountEmulator.h)
+[`src/core/MountEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/MountEmulator.h)
 
 Implements `IMount`. Simulates RA/Dec drift, slewing, tracking modes, and
 `PulseGuide`.
@@ -68,7 +68,7 @@ value — which matters for anything that measures motion, like the
 
 ### Focuser
 
-[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/core/EAFEmulator.h)
+[`src/core/EAFEmulator.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/core/EAFEmulator.h)
 
 Motor movement at a realistic step rate, with absolute positioning and
 temperature. Coupled to the camera's blur model through
@@ -115,7 +115,7 @@ unaligned mount.
 | Variable | Default | Effect |
 |----------|---------|--------|
 | `RADUK_EMU_TRUE_FOCUS` | 168000 | Focuser position at which the image is perfectly sharp |
-| `RADUK_EMU_BLUR_PX_STEP` | 0.0083 | Blur added per step away from focus |
+| `RADUK_EMU_BLUR_PX_STEP` | about 0.185 | Blur added per step away from focus, px; derived from `FocusOptics.h` (0.0412 arcsec a step at 4.06 um a step, [Autofocus](Autofocus) section 2) |
 | `RADUK_EMU_FREEZE_SURFACE` | off | Stops planet rotation, turbulence and moons, so **only focus varies** |
 | `RADUK_EMU_FOCUS_SLACK` | 0 | Steps of knob slack: the same step from opposite sides is two mirror positions (phase 139) |
 
@@ -256,7 +256,7 @@ Honest limits, worth knowing before trusting an emulator result:
 This section used to say there was no automated test suite. There is one,
 and it gates merges — corrected 2026-10-18.
 
-[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tests/run-tests.ps1)
+[`tests\run-tests.ps1`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/tests/run-tests.ps1)
 builds and runs every suite in `tests\` and exits non-zero if any fails.
 That is **124 suites** as of 3.3.15 (2026-11-15). The list below is the
 first 26, kept for the record; the runner's own list is the current one.
@@ -283,7 +283,7 @@ copies the ASan runtime DLL beside them.
 > Tier 5 work was checked when the author was not at the Windows box. It
 > is evidence, not a pass: mingw accepts and rejects different things.
 > The recipe and its three known gaps are in
-> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/tests/README.md).
+> [`tests/README.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/tests/README.md).
 > It earned its keep once already, finding `AIContextBuilder.h` using
 > `uint32_t` with no `<cstdint>`, which MSVC had been hiding behind a
 > transitive include.

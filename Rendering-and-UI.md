@@ -24,16 +24,43 @@ repeating here:
 > `PushAxisAlignedClip`, no offset transforms, no gap-fill hacks. The
 > preview is a true bounded box, and `y = 0` means "below the toolbar".
 
-[`src/gui/Window.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/Window.h) owns
+[`src/gui/Window.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/Window.h) owns
 the `ID2D1HwndRenderTarget` and runs the message pump; `Window::Run(fn)`
 takes the per-tick lambda that is the render loop.
+
+### The main view's regions (phase 207.0, not yet seen on the rig)
+
+Every overlay and readout in the main view has one home, under a written
+contract: [`docs/View-Layout-Contract.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/docs/View-Layout-Contract.md).
+The status strip across the top holds device and session state. A 36-pixel
+tool row above the image holds the view buttons (COLOR, RETICLE, CLIP,
+GHOST) and the view-state chips (ZOOM, NIGHT VISION, the channel, RGB ALIGN,
+DISPLAY STRETCHED, display FX, `CLIP n%`). The image area holds only what is
+drawn in the image's own space: the reticle, clip highlighting, the ghost
+frame, the collimation ring, the ADC arrow and the direction rose.
+
+A dock holds the instruments and every measurement: the histogram, the
+sharpness graph with its focus verdict, FRAMES with FPS and WRITE MB/s, the
+SEEING, LIVE/STACK and DETAIL lines, and the telemetry plots on a clock axis.
+It is a band along the bottom (294 high) or a column at the right (400
+wide), whichever leaves the image larger, and it stays through an ROI
+change, a slew, a profile and a zoom. Only `U` (clear the view) or a preview
+too small for any dock gives the corners back. No reading is shown twice:
+what the dock carries, the strip drops.
+
+The regions are `core/ViewLayout.h`, pure and gated by
+`tests/view_layout.cpp` (no overlap, everything inside, the dock held from
+full sensor to 640x480 and back). The CI scenario `view-roi.scn` turns every
+view toggle on, changes the ROI and the window size, and fails on any
+overlap or clipped readout. Clear-night item 144, indoors. The other tabs
+and windows follow the same contract next (207.1).
 
 ---
 
 ## Preview renderer
 
-[`src/gui/PreviewRenderer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/PreviewRenderer.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/PreviewRenderer.cpp)
+[`src/gui/PreviewRenderer.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/PreviewRenderer.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/PreviewRenderer.cpp)
 
 Owns the debayered RGB buffer and every overlay. It is the largest GUI
 translation unit, and it owns the pixel buffers that
@@ -55,7 +82,7 @@ enum class ZoomMode { Fit, One, Two, Four };   // FIT / 50% / 100% / 200%
 
 ### GPU debayer
 
-[`src/gpu/GPUDebayer.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gpu/GPUDebayer.h)
+[`src/gpu/GPUDebayer.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gpu/GPUDebayer.h)
 
 D3D11 compute shader (`cs_5_0`) converting RAW8/RAW16 RGGB to RGBA on the
 GPU. **<1 ms versus ~15 ms for the CPU path.**
@@ -82,6 +109,11 @@ identically zero.
 
 All drawn in the same `BeginDraw`/`EndDraw` as the frame, between
 `RenderFrame()` and `StatusBar::Draw()`.
+
+Since phase 207.0 the histogram, the quality graph and the frame readouts
+sit in the dock, and `CLIP n%` is a chip on the tool row (see
+[The main view's regions](#the-main-views-regions-phase-2070-not-yet-seen-on-the-rig)).
+The positions in the table below are from before it.
 
 | Overlay | Key | What it does |
 |---------|-----|--------------|
@@ -208,7 +240,7 @@ directory with the same prefix:
 
 ## Night vision (`N`)
 
-[`src/gui/Theme.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/Theme.h)
+[`src/gui/Theme.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/Theme.h)
 
 The image is reduced to luminance (Rec.709) and pushed into the red
 channel, keeping detail visible while giving dark-adapted eyes far less to
@@ -276,8 +308,8 @@ mode-aware so a night-vision switch does not leak day-mode brushes.
 
 ## Control panel
 
-[`src/gui/ControlPanel.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ControlPanel.h) ·
-[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ControlPanel.cpp)
+[`src/gui/ControlPanel.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/ControlPanel.h) ·
+[`.cpp`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/ControlPanel.cpp)
 
 A `WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VSCROLL`
 window, 560 px wide, with native Win32 controls and GDI-painted sections.
@@ -314,7 +346,7 @@ refresh used to overwrite it mid-keystroke, so you could not type into it.
 
 ## Toolbar
 
-[`src/gui/ToolbarStrip.h`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/src/gui/ToolbarStrip.h)
+[`src/gui/ToolbarStrip.h`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/src/gui/ToolbarStrip.h)
 
 Three groups: acquisition, view, capture format.
 

@@ -10,9 +10,9 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | Partly sky-proven | 3 |
 | Failed on the sky | 4 |
 | Rig-tested | 1 |
-| Emulator-tested | 58 |
-| Written, untested | 31 |
-| Planned | 13 |
+| Emulator-tested | 69 |
+| Written, untested | 29 |
+| Planned | 12 |
 
 **NEW** means changed since the last sky night's build (3.3.197).
 
@@ -21,36 +21,47 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | 197 | USB telemetry: what is plugged in, where, and whether it causes trouble | Partly sky-proven |  | gated 1, written 1; confirmed at the scope 2026-12-06 |
 | 182 | RUNS that know when to stop, started from GoTo | Partly sky-proven |  | gated 1, written 1; confirmed at the scope 2026-12-12 |
 | 144 | Jupiter's events put to work | Partly sky-proven | NEW | written 2; confirmed at the scope 2026-12-12 |
-| 198 | Focus, gain and exposure as one system: REFINE a focused planet, keep focus through a run | Failed on the sky | NEW | gated 4; failed at the scope 2026-12-11 |
+| 198 | Focus, gain and exposure as one system: REFINE a focused planet, keep focus through a run | Failed on the sky | NEW | gated 6; failed at the scope 2026-12-11 |
 | 195 | The sky self-test: one feature, all in an hour, or all night | Failed on the sky | NEW | gated 2; failed at the scope 2026-12-06 |
-| 176 | GoTo that is still right two hours later (pointing over time) | Failed on the sky | NEW | written 8; failed at the scope 2026-12-11 |
+| 176 | GoTo that is still right two hours later (pointing over time) | Failed on the sky | NEW | written 10; failed at the scope 2026-12-11 |
 | 175 | PLANET LOCK through the meridian (feed-forward sky rates) | Failed on the sky | NEW | written 4; failed at the scope 2026-12-12 |
 | 77 | AutoStakkert handoff | Rig-tested |  | measured rig 1 |
+| 216 | The Moon map as the reference: where a frame is, its angle, a place held | Emulator-tested | NEW | gated 1 |
+| 211 | PLANET LOCK holds the Moon, at the Moon's own rate | Emulator-tested | NEW | gated 1 |
+| 209 | POINT SOLVE: the live frame, and an answer you can see | Emulator-tested | NEW | gated 2 |
+| 208 | CHASE: the planet followed back after it leaves the frame, and LOCATE refined | Emulator-tested | NEW | gated 2 |
+| 205 | The rig model: what telemetry.db says about this scope, fitted ahead of time | Emulator-tested | NEW | gated 1 |
+| 204 | Flights overhead: live aircraft near the site, named | Emulator-tested | NEW | gated 1 |
+| 203 | Each SER's record kept after the file is deleted | Emulator-tested | NEW | gated 7 |
 | 202 | Keep the planet on the crop through the meridian | Emulator-tested | NEW | gated 2 |
 | 201 | Where the scope points from north and level, and drift since Quick Align | Emulator-tested | NEW | gated 1 |
 | 200 | RIG CHECK: the camera, EAF and mount moved and read back, no sky needed | Emulator-tested | NEW | gated 1 |
-| 199 | HOME: back to where Quick Align left the mount, the way it came | Emulator-tested | NEW | gated 2 |
-| 196 | One telemetry database every feature learns from, kept after the recordings are deleted | Emulator-tested |  | gated 2 |
+| 199 | HOME: back to where Quick Align left the mount, the way it came | Emulator-tested | NEW | gated 3 |
+| 196 | One telemetry database every feature learns from, kept after the recordings are deleted | Emulator-tested | NEW | gated 3 |
 | 194 | Focus by ear | Emulator-tested |  | gated 1 |
 | 193 | The apparition ledger | Emulator-tested |  | gated 1 |
-| 192 | WinJUPOS-ready packaging | Emulator-tested |  | gated 1 |
+| 192 | WinJUPOS-ready packaging | Emulator-tested | NEW | gated 1, wired 1 |
 | 191 | TIMING CHECK: the stamps measured against GPS | Emulator-tested |  | gated 1 |
-| 190 | The transit planner | Emulator-tested |  | gated 1 |
-| 189 | Thermal readiness | Emulator-tested |  | gated 1 |
-| 188 | Seeing in arcseconds, and a shake detector | Emulator-tested |  | gated 2, written 1 |
-| 187 | The collimation coach | Emulator-tested |  | gated 1 |
-| 186 | Retro-record: the last minutes kept in RAM | Emulator-tested |  | gated 1, written 1 |
-| 185 | The Detail meter: finest detail per run, in arcseconds | Emulator-tested |  | gated 1, written 1 |
-| 184 | No slew ends at the Sun, or passes it (Sun guard) | Emulator-tested |  | gated 2 |
-| 183 | Stacking: the live stack finished, QUICK STACK, then multi-point | Emulator-tested |  | gated 3, written 4 |
+| 190 | The transit planner | Emulator-tested | NEW | gated 2 |
+| 189 | Thermal readiness | Emulator-tested | NEW | gated 2 |
+| 188 | Seeing in arcseconds, and a shake detector | Emulator-tested | NEW | gated 3, written 1 |
+| 187 | The collimation coach | Emulator-tested | NEW | gated 1, wired 1 |
+| 186 | Retro-record: the last minutes kept in RAM | Emulator-tested | NEW | gated 1, written 2 |
+| 185 | The Detail meter: finest detail per run, in arcseconds | Emulator-tested | NEW | gated 2, written 1 |
+| 184 | No slew ends at the Sun, or passes it (Sun guard) | Emulator-tested | NEW | gated 3 |
+| 183 | Stacking: the live stack finished, QUICK STACK, then multi-point | Emulator-tested | NEW | gated 4, written 4 |
 | 181 | A tooltip on every control, from the Help | Emulator-tested |  | gated 1, written 6 |
 | 180 | What is proven, by evidence: the generated feature table, and REPORT confirmations | Emulator-tested | NEW | gated 1, written 1 |
 | 178 | One look, and nothing clipped (UI cleanup) | Emulator-tested |  | gated 1, written 5 |
+| 174 | A focus history that learns | Emulator-tested | NEW | gated 1, written 5 |
 | 163 | A night plan for planets and stars | Emulator-tested |  | gated 1, wired 1 |
-| 162 | The Moon map: by quadrant and section, over many nights | Emulator-tested |  | gated 1, wired 5 |
-| 157 | Reliability qualification | Emulator-tested |  | gated 2, written 5 |
+| 162 | The Moon map: by quadrant and section, over many nights | Emulator-tested | NEW | gated 1, wired 6 |
+| 157 | Reliability qualification | Emulator-tested | NEW | gated 3, written 5 |
 | 154 | The hand-written network code | Emulator-tested |  | gated 1 |
+| 148 | TIFF: 16-bit snapshot, sequence recording, SER to TIFF | Emulator-tested | NEW | gated 1, written 1 |
+| 147 | Uncompressed AVI recording | Emulator-tested | NEW | gated 1, written 1 |
 | 146 | The real camera's throughput, measured indoors | Emulator-tested | NEW | gated 1, written 1 |
+| 141 | Galilean mutual events, the 2026-27 season | Emulator-tested | NEW | gated 1, written 3 |
 | 132 | The instrument UI | Emulator-tested |  | gated 1, written 16 |
 | 114 | Seeing-aware runs | Emulator-tested |  | gated 1 |
 | 113 | Autorun | Emulator-tested |  | gated 1 |
@@ -86,7 +97,6 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | 30 | Push-to assistant | Emulator-tested |  | gated 1, written 1 |
 | 179 | Alpha now, Beta later (release plan) | Written, untested |  | written 1 |
 | 177 | One executable: the tools inside RadukCapture.exe | Written, untested |  | written 1 |
-| 174 | A focus history that learns | Written, untested | NEW | written 5 |
 | 173 | RUN DARKS | Written, untested |  | written 1 |
 | 172 | A game controller, and the night's tracking fixes | Written, untested |  | written 1 |
 | 171 | Report a problem to Claude, from the app | Written, untested |  | written 1 |
@@ -96,7 +106,7 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | 167 | Autofocus that a donut cannot fool | Written, untested |  | written 2 |
 | 166 | The app first, Dash second | Written, untested |  | written 5 |
 | 165 | The sky's weather without Leoben | Written, untested |  | written 3 |
-| 161 | Focus that is safe, calibrated and stated with an error bar | Written, untested |  | written 10 |
+| 161 | Focus that is safe, calibrated and stated with an error bar | Written, untested |  | written 11 |
 | 159 | QHY cameras | Written, untested |  | written 1 |
 | 156 | An unattended live-sky test run, handed to Claude Code | Written, untested |  | written 5 |
 | 155 | Turning "unproven" into a number, and hygiene | Written, untested |  | written 3 |
@@ -106,7 +116,6 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | 145 | Autofocus in two stages | Written, untested |  | written 2 |
 | 143 | Records good enough to submit | Written, untested |  | written 1 |
 | 142 | Jupiter impact flashes through DeTeCt | Written, untested |  | written 1 |
-| 141 | Galilean mutual events, the 2026-27 season | Written, untested |  | written 3 |
 | 140 | Exposure set by the planet, and a view bright enough to use | Written, untested |  | written 4 |
 | 139 | Focus that respects backlash, and says when it can work | Written, untested |  | written 2 |
 | 138 | Seeing forecast against the measured sky | Written, untested |  | written 1 |
@@ -115,13 +124,12 @@ What has been proven under a real sky, what only in the emulator, and what is wr
 | 135 | Recording that survives the disk and the process | Written, untested |  | written 5 |
 | 134 | Panels that dock together | Written, untested |  | written 7 |
 | 133 | Field proof for the 2026-11-07 night | Written, untested |  | written 4 |
+| 215 | Jupiter turning on the object panel, from the owner's own images, and the Red Spot's next event always on screen | Planned |  | - |
 | 164 | Does the night choose the exposure? | Planned |  | - |
 | 160 | Player One cameras | Planned |  | - |
 | 158 | Focus through the night | Planned |  | - |
 | 152 | The AI assistant, solved rather than benched | Planned |  | - |
 | 150 | Deep sky and stars | Planned |  | - |
-| 148 | TIFF: 16-bit snapshot, sequence recording, SER to TIFF | Planned |  | - |
-| 147 | Uncompressed AVI recording | Planned |  | - |
 | 43 | Deep sky image annotation | Planned |  | - |
 | 34 | Solar / lunar framing | Planned |  | - |
 | 33 | Stellar photometry | Planned |  | - |

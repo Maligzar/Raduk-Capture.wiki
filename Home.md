@@ -41,7 +41,8 @@ Each verdict is on [Feature Status](Feature-Status), filed from the owner's
 REPORTs. Nothing is fully sky-proven yet. The indoor measurement of the real
 camera's throughput (phase 146) is still owed.
 
-**See it.** [Screenshots](Screenshots) of every window, day and night.
+**See it.** [Screenshots](Screenshots) of every window, day and night,
+and the [Gallery](Gallery) of images captured with it under the sky.
 **Try it.** [Getting Started](Getting-Started) builds it from source, with or
 without hardware, in a few minutes.
 
@@ -57,8 +58,8 @@ ZWO cameras that follow it, are planned. See
 
 This wiki is the deep reference: what each subsystem does, why it is built
 the way it is, and where in the source to look. It is derived from the
-source tree, [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCapture-Architecture.md)
-and [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/ef78091034ce3c10347d9c6d24d7b50b2337bfee/RadukCapture-Help.md).
+source tree, [`RadukCapture-Architecture.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/RadukCapture-Architecture.md)
+and [`RadukCapture-Help.md`](https://github.com/Maligzar/RadukCapture/blob/8007ab32d1e82a38484890b2d094ff8280d51aa6/RadukCapture-Help.md).
 
 ---
 
